@@ -28,6 +28,8 @@ extends Resource
 @export_group("召唤与远程攻击")
 @export var is_necromancer: bool = false
 @export var summon_interval: float = 3.0
+## 每个死灵法师一生累计召唤的数量；骷髅死亡不会返还额度。
+@export_range(0, 999) var summon_limit: int = 9
 @export var is_yeti: bool = false
 @export var ranged_damage: float = 0.0
 @export var ranged_range: float = 350.0

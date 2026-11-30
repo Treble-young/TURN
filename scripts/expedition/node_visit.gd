@@ -19,7 +19,7 @@ func _ready() -> void:
 	if not Expedition.node_pending or kind < Expedition.Kind.SHOP or kind > Expedition.Kind.WISH:
 		get_tree().change_scene_to_file.bind(MAP).call_deferred()
 		return
-	if kind in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST]:
+	if kind in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST, Expedition.Kind.WISH]:
 		get_tree().change_scene_to_file.bind("res://scenes/events/story_event.tscn").call_deferred()
 		return
 	MusicManager.set_context(&"non_combat")
@@ -81,8 +81,8 @@ func _refresh() -> void:
 				body.add_child(UI.label("营火药囊已恢复 %d 点生命。" % roundi(Expedition.rest_entry_healed), 16, UI.GOLD))
 			body.add_child(UI.label("本次休息可恢复 %d 点生命。" % roundi(Expedition.rest_heal_amount()), 16, UI.GOLD))
 			body.add_child(UI.action("休息", _rest))
-			body.add_child(UI.action("整理背包 · 遗物槽位 +1", _organize))
-			body.add_child(UI.label("休息与整理背包只能选择一项。", 15, UI.SOFT))
+			body.add_child(UI.action("研习剑法 · 获得18经验值", _organize))
+			body.add_child(UI.label("休息与研习剑法只能选择一项。", 15, UI.SOFT))
 		Expedition.Kind.ENCOUNTER:
 			body.add_child(UI.action("接受药膏 · 回复 8 生命", _encounter.bind(false)))
 			var insufficient_life := Expedition.health <= 12.0
@@ -115,7 +115,7 @@ func _item_row(id: String, for_sale: bool) -> void:
 	var price := Expedition.shop_price(id)
 	var blocked := not Expedition.can_receive_relic(id)
 	var button := UI.action("购买 · %d 金币" % price, _buy.bind(id), blocked or Expedition.gold < price) if for_sale else UI.action("领取", _wish.bind(id), blocked)
-	if blocked: button.tooltip_text = "背包已满或已持有该唯一遗物"
+	if blocked: button.tooltip_text = "已持有该唯一遗物"
 	button.custom_minimum_size.x = 142
 	row.add_child(button)
 	body.add_child(row)
@@ -133,7 +133,7 @@ func _rest() -> void:
 	_refresh()
 
 func _organize() -> void:
-	if Expedition.organize_backpack(): _refresh()
+	if Expedition.study_swordsmanship(): _refresh()
 
 func _leave_wish() -> void:
 	Expedition.leave_wish()

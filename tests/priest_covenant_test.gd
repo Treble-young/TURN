@@ -37,8 +37,7 @@ func check() -> void:
 	e.relics.clear()
 	p.attack_damage = 18
 	assert(p.form_attack_damage(false) == 28 and p.form_attack_damage(true) == 18)
-	e.relic_capacity = 0
-	assert(not e.can_choose_event(1) and e.can_choose_event(0))
+	assert(e.can_choose_event(1) and e.can_choose_event(0))
 	e.start_run(10)
 	assert(not e.relics.has("sun_covenant"))
 	var pause = load("res://scripts/ui/pause_menu.gd").new()

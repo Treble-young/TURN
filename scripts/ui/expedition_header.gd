@@ -35,7 +35,7 @@ func _ready() -> void:
 	refresh()
 
 func _process(_delta: float) -> void:
-	var values := [Expedition.floor_number, Expedition.health, Expedition.max_health(), Expedition.damage(Expedition.level), Expedition.gold, Expedition.level, Expedition.experience, Expedition.relics.hash(), Expedition.relic_capacity]
+	var values := [Expedition.floor_number, Expedition.health, Expedition.max_health(), Expedition.damage(Expedition.level), Expedition.gold, Expedition.level, Expedition.experience, Expedition.relics.hash()]
 	if values != last_values:
 		last_values = values
 		refresh()

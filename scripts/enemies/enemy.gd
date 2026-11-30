@@ -23,6 +23,7 @@ var heal_cooldown := 0.0
 var healing := false
 var exploded := false
 var summon_cooldown := 3.0
+var summoned_count := 0
 var ranged_cooldown := 0.0
 var spell := &""
 var is_boss := false
@@ -306,7 +307,7 @@ func _process_special(delta: float) -> void:
 	velocity = Vector2.ZERO
 	if not is_attacking:
 		if stats.is_necromancer:
-			if summon_cooldown <= 0:
+			if summon_cooldown <= 0 and summoned_count < stats.summon_limit:
 				_begin_special(&"summon")
 				summon_cooldown = stats.summon_interval
 			elif distance <= stats.attack_range and cooldown <= 0:
@@ -339,6 +340,8 @@ func _special_frame() -> void:
 	attack_hit = true
 	if spell == &"summon":
 		for offset in [Vector2(-40,30),Vector2(0,45),Vector2(40,30)]:
+			if summoned_count >= stats.summon_limit: break
+			summoned_count += 1
 			var child := load("res://scenes/enemies/enemy.tscn").instantiate() as EclipseEnemy
 			child.stats = load("res://assets/enemies/skeleton.tres").duplicate()
 			var floor_scale := 1.0 + 0.13 * (Expedition.floor_number - 1)
@@ -368,6 +371,14 @@ func _special_frame() -> void:
 		bolt.global_position = global_position + Vector2(0,-30)
 
 func _fit_animation_size() -> void:
+	# 骷髅攻击首帧的站姿高度为252，移动首帧为313；保持身体与脚底一致。
+	if stats.frames_path == "res://assets/enemies/skeleton_frames.tres":
+		var skeleton_ratio := 313.0 / 252.0 if sprite.animation == &"attack" else 1.0
+		sprite.scale = Vector2.ONE * stats.visual_scale * skeleton_ratio
+		sprite.offset = stats.frame_origin
+		if sprite.animation == &"attack":
+			sprite.offset.y = -355.0 + (376.0 + stats.frame_origin.y) / skeleton_ratio
+		return
 	# 巨像的攻击图是4行，移动图是3行；用首帧共同站姿校准身体大小与脚底。
 	if stats.frames_path != "res://assets/enemies/golem_frames.tres": return
 	var ratio := 265.0 / 217.0 if sprite.animation == &"attack" else 1.0

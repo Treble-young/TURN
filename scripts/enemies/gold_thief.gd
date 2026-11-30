@@ -2,11 +2,9 @@ extends EclipseEnemy
 
 signal caught(amount: int)
 
-const GOLD_BOUNTY := 12
+const GOLD_BOUNTY := 4
 const HITS_AT_BASE_DAMAGE := 2.25
-var travel_direction := 1.0
-var left_edge: float
-var right_edge: float
+var travel_direction := Vector2.RIGHT
 
 func _ready() -> void:
 	super._ready()
@@ -15,15 +13,11 @@ func _ready() -> void:
 		stats.max_health = maxf(1.0, target.attack_damage * HITS_AT_BASE_DAMAGE * Expedition.enemy_health_modifier())
 		health = stats.max_health
 		_update_health_bar()
-	var bounds: Rect2 = bounds_map.arena_bounds if is_instance_valid(bounds_map) else Rect2(40, 107, 1072, 498)
-	var inset := minf(stats.body_radius, bounds.size.x * 0.25)
-	left_edge = bounds.position.x + inset
-	right_edge = bounds.end.x - inset
-	global_position.x = left_edge
-	sprite.flip_h = true
-	# The runner follows its configured lane without being blocked by the combat crowd.
+	travel_direction = Vector2.RIGHT.rotated(randf_range(0.0, TAU))
+	sprite.flip_h = travel_direction.x > 0.0
+	# Ignore combatants while retaining collisions with map props and walls.
 	collision_layer = 0
-	collision_mask = 0
+	collision_mask = 4
 
 func _physics_process(delta: float) -> void:
 	if is_dead or not is_instance_valid(target) or target.is_dead:
@@ -33,24 +27,32 @@ func _physics_process(delta: float) -> void:
 		movement_slow_fraction = 0.0
 	if stun_remaining > 0:
 		stun_remaining = maxf(0.0, stun_remaining - delta)
+		velocity = Vector2.ZERO
 		sprite.pause()
 		return
 	if not sprite.is_playing():
 		sprite.play()
 	if sprite.animation == &"turn":
 		return
-	var destination := right_edge if travel_direction > 0.0 else left_edge
-	global_position.x = move_toward(global_position.x, destination, stats.move_speed * (1.0 - movement_slow_fraction) * delta)
-	if is_equal_approx(global_position.x, destination):
-		if travel_direction > 0.0:
-			sprite.play(&"turn")
-		else:
-			queue_free()
+	velocity = travel_direction * stats.move_speed * (1.0 - movement_slow_fraction)
+	var collision := move_and_collide(velocity * delta)
+	if collision != null:
+		_bounce(collision.get_normal())
+	var before := global_position
+	_constrain_to_map()
+	var correction := global_position - before
+	if not correction.is_zero_approx():
+		_bounce(correction.normalized())
+	sprite.flip_h = travel_direction.x > 0.0
+
+func _bounce(normal: Vector2) -> void:
+	if travel_direction.dot(normal) >= 0.0: return
+	travel_direction = travel_direction.bounce(normal).normalized()
+	velocity = Vector2.ZERO
+	sprite.play(&"turn")
 
 func _animation_finished() -> void:
 	if sprite.animation == &"turn":
-		travel_direction = -1.0
-		sprite.flip_h = false
 		sprite.play(&"move")
 	else:
 		super._animation_finished()

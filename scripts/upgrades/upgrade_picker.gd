@@ -18,27 +18,57 @@ func _open() -> void:
 	dim.color = Color(0.04,0.03,0.07,0.94)
 	panel.add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	panel.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation",16)
-	box.theme = preload("res://scripts/expedition/expedition_ui.gd").make_theme()
-	center.add_child(box)
+	var stage := Control.new()
+	stage.size = Vector2(1152,648)
+	panel.add_child(stage)
+	var layout := func():
+		var viewport_size := get_viewport().get_visible_rect().size
+		var ratio := minf(viewport_size.x/1152,viewport_size.y/648)
+		stage.scale = Vector2.ONE*ratio
+		stage.position = (viewport_size-Vector2(1152,648)*ratio)/2
+	panel.resized.connect(layout)
+	layout.call()
+	stage.theme = preload("res://scripts/ui/parchment_theme.gd").make()
 	var title := Label.new()
 	title.text = "选择强化 · 剩余 %d 次" % Expedition.pending_upgrades
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size",28)
-	box.add_child(title)
+	title.position = Vector2(76,45)
+	title.size = Vector2(1000,45)
+	title.add_theme_color_override("font_color",Color("#f4deb0"))
+	stage.add_child(title)
+	var cards := HBoxContainer.new()
+	cards.position = Vector2(76,125)
+	cards.add_theme_constant_override("separation",30)
+	stage.add_child(cards)
 	for id in Expedition.next_upgrade_choices():
 		var info: Dictionary = Expedition.SKILLS.SKILLS[id]
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(minf(720, get_viewport().get_visible_rect().size.x - 48),110)
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.text = "%s · %s  %d → %d / %d\n%s" % [Expedition.SKILLS.TYPES[info.type],info.name,Expedition.skill(id),Expedition.skill(id)+1,info.max,info.description]
+		button.custom_minimum_size = Vector2(313,420)
+		for state in ["normal","hover","pressed","focus"]:
+			var style := StyleBoxTexture.new()
+			style.texture = preload("res://assets/ui/parchment/reward_card.png")
+			style.modulate_color = Color("#fff0cb") if state in ["hover","focus"] else Color("#d9bd93") if state == "pressed" else Color.WHITE
+			button.add_theme_stylebox_override(state,style)
+		var text := Label.new()
+		text.position = Vector2(28,44)
+		text.size = Vector2(257,310)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.add_theme_font_size_override("font_size",22)
+		text.text = "%s\n\n%s\n%d → %d / %d\n\n%s" % [Expedition.SKILLS.TYPES[info.type],info.name,Expedition.skill(id),Expedition.skill(id)+1,info.max,info.description]
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(text)
+		var hint := Label.new()
+		hint.text = "选择此强化"
+		hint.position = Vector2(28,365)
+		hint.size = Vector2(257,30)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(hint)
 		button.pressed.connect(_choose.bind(id))
-		box.add_child(button)
-	box.get_child(1).grab_focus()
+		cards.add_child(button)
+	cards.get_child(0).grab_focus()
 func _choose(id: String) -> void:
 	if not choosing or not Expedition.choose_upgrade(id): return
 	get_parent().player.refresh_skills()

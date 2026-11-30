@@ -24,14 +24,14 @@ tile_set = ExtResource("2")
 y_sort_enabled = true
 
 [node name="PlayerStart" type="Marker2D" parent="." unique_id=100879304]
-position = Vector2(576, 385)
+position = Vector2(583, 359)
 
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=1145701220]
 
 [node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=336558753]
 position = Vector2(230, 216)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "beetle"
 
 [node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=1736739162]
 position = Vector2(240, 524)
@@ -46,10 +46,16 @@ enemy_kind = "necromancer"
 [node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1339648527]
 position = Vector2(927, 207)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "beetle"
 
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1152134434]
 position = Vector2(581, 162)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "goblin_stone_thrower"
+encounter_variant = 2
+
+[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=1764025523]
+position = Vector2(580, 533)
+script = ExtResource("3")
+enemy_kind = "goblin_stone_thrower"
 encounter_variant = 2

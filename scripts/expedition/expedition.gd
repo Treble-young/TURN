@@ -33,7 +33,7 @@ const NORMAL_DROP := 0.12
 const ELITE_DROP := 0.30
 const DROP_PER_XP := 0.0015
 const MAX_XP_DROP_BONUS := 0.30
-const KIND_NAMES := ["常规交锋", "强敌试炼", "宿命对决", "道中行商", "休憩之所", "命运所指", "得偿所愿"]
+const KIND_NAMES := ["常规交锋", "强敌试炼", "宿命对决", "道中行商", "休憩之所", "命运所指", "秘藏之地"]
 const KIND_DETAILS := [
 	"清除一波敌人。战胜后获得金币，并有机会获得物品。",
 	"迎战两波更强的敌人，获得更多经验和金币。",
@@ -41,7 +41,7 @@ const KIND_DETAILS := [
 	"用金币购买物品，获得攻击、生命、护盾或金币收益等增益。可以购买多件，也可以直接离开。",
 	"在营火旁休息可以恢复生命值。",
 	"邂逅不同的人物并作出选择。事件随层数变化，部分选择可能触发战斗。",
-	"石龛会出现三件遗物。任选一件免费带走。",
+	"宝箱中有两件遗物。任选一件，或献出6点生命与上限带走两件。",
 ]
 # icon 按图集从左到右、从上到下编号。
 const ITEMS := {
@@ -86,10 +86,10 @@ var level := 1
 var experience := 0
 var total_experience := 0
 var relics: Dictionary = {}
-var relic_capacity := 6
 var event_followup: StoryEventDefinition
 var story_catalog: Resource
 var event_attack_bonus := 0.0
+var sacrificed_max_health := 0.0
 var rest_entry_healed := 0.0
 var pilgrim_entry_healed := 0.0
 var revival_spent := false
@@ -143,8 +143,8 @@ func start_run(requested_seed: int = -1, selected_difficulty: int = Difficulty.S
 	experience = 0
 	total_experience = 0
 	relics.clear()
-	relic_capacity = 6
 	event_attack_bonus = 0.0
+	sacrificed_max_health = 0.0
 	rest_entry_healed = 0.0
 	pilgrim_entry_healed = 0.0
 	revival_spent = false
@@ -317,14 +317,14 @@ func enter_node(to_stage: int, to_lane: int) -> bool:
 	pilgrim_entry_healed = 0.0
 	event_battle_pending = false
 	event_followup = null
-	# 入场奖励在节点确认时发放，因此休息或整理背包都能享受同一份奖励。
+	# 入场奖励在节点确认时发放，因此休息、研习剑法或接受委托都能享受同一份奖励。
 	if not is_battle(current_kind) and relics.has("pilgrim_chalice"):
 		pilgrim_entry_healed = _heal(PILGRIM_HEAL)
 	if current_kind == Kind.REST and relics.has("traveler_ink"):
 		gold += TRAVELER_GOLD
 	offers.clear()
 	if current_kind == Kind.SHOP or current_kind == Kind.WISH:
-		for _index in 3:
+		for _index in (2 if current_kind == Kind.WISH else 3):
 			var id := _roll_item(offers)
 			if id.is_empty():
 				break
@@ -339,7 +339,7 @@ func is_battle(kind: int) -> bool:
 func max_health(at_level: int = 0) -> float:
 	if at_level == 0:
 		at_level = level
-	var maximum := BASE_HEALTH + (at_level - 1) * HEALTH_PER_LEVEL
+	var maximum := BASE_HEALTH + (at_level - 1) * HEALTH_PER_LEVEL - sacrificed_max_health
 	for id: String in relics:
 		var item: Dictionary = ITEMS[id]
 		maximum += float(item.get("max_health", 0)) * int(relics[id])
@@ -387,7 +387,7 @@ func _heal(amount: float) -> float:
 	return health - before
 
 func _award_item(id: String) -> String:
-	if not can_receive_relic(id): return "背包已满或已持有该唯一遗物"
+	if not can_receive_relic(id): return "已持有该唯一遗物"
 	var item: Dictionary = ITEMS[id]
 	relics[id] = int(relics.get(id, 0)) + 1
 	if item.get("full_heal",false): _heal(max_health())
@@ -430,10 +430,19 @@ func complete_rest() -> void:
 		report = "休整完毕 · 共回复 %d 生命" % roundi(rest_entry_healed + healed)
 		node_pending = false
 
-func organize_backpack() -> bool:
+func study_swordsmanship() -> bool:
 	if not active or not node_pending or current_kind != Kind.REST: return false
-	relic_capacity += 1
-	report = "整理背包 · 遗物槽位 +1，当前容量 %d" % relic_capacity
+	var progress := ExperienceProgress.new()
+	progress.level = level
+	progress.experience = experience
+	progress.total_experience = total_experience
+	progress.add_experience(18)
+	pending_upgrades += progress.level - level
+	level = progress.level
+	experience = progress.experience
+	total_experience = progress.total_experience
+	progress.free()
+	report = "研习剑法 · 获得18经验值。"
 	node_pending = false
 	return true
 
@@ -456,6 +465,22 @@ func complete_wish(id: String) -> void:
 	if node_pending and current_kind == Kind.WISH and offers.has(id) and can_receive_relic(id):
 		report = "得偿所愿 · 获得%s，%s" % [ITEMS[id]["name"], _award_item(id)]
 		node_pending = false
+
+func can_take_all_treasure() -> bool:
+	return active and node_pending and current_kind == Kind.WISH and offers.size() == 2 and health > 6.0 and max_health() > 6.0 and offers.all(func(id: String): return can_receive_relic(id))
+
+func take_all_treasure() -> bool:
+	if not can_take_all_treasure(): return false
+	# Pay before granting relics, so acquisition healing follows its normal rules.
+	health -= 6.0
+	sacrificed_max_health += 6.0
+	var names: Array[String] = []
+	for id in offers:
+		names.append(ITEMS[id].name)
+		_award_item(id)
+	report = "法阵收走了6点生命与生命上限。你带走了%s。" % "、".join(names)
+	node_pending = false
+	return true
 
 func leave_wish() -> void:
 	if node_pending and current_kind == Kind.WISH:
@@ -500,7 +525,7 @@ func win_battle(remaining_health: float, progress: ExperienceProgress, defer_rew
 			elif can_receive_relic(id):
 				result += "\n获得%s · %s" % [ITEMS[id]["name"], _award_item(id)]
 			else:
-				result += "\n背包已满，无法携带掉落的%s。" % ITEMS[id]["name"]
+				result += "\n已持有该唯一遗物，无法再次领取%s。" % ITEMS[id]["name"]
 	# 战斗型事件通关后才算完成，因此墨契奖励在此结算。
 	if event_battle_pending:
 		result += _reward_event_completion()
@@ -542,7 +567,7 @@ func can_choose_event(index: int) -> bool:
 	var choice := event.choices[index]
 	if choice.exchange_relic: return used_relic_slots() > 0
 	if choice.random_common_relic:
-		if used_relic_slots() >= relic_capacity or not ITEMS.keys().any(func(id: String): return _item_roll_weight(id, true) > 0):
+		if not ITEMS.keys().any(func(id: String): return _item_roll_weight(id, true) > 0):
 			return false
 	return gold >= choice.gold_cost and (choice.health_cost <= 0.0 or health > choice.health_cost) and (choice.relic_id.is_empty() or can_receive_relic(choice.relic_id))
 
@@ -583,7 +608,7 @@ func used_relic_slots() -> int:
 	return count
 
 func can_receive_relic(id: String) -> bool:
-	return ITEMS.has(id) and used_relic_slots() < relic_capacity and not _unique_relic_unavailable(id)
+	return ITEMS.has(id) and not _unique_relic_unavailable(id)
 
 func _unique_relic_unavailable(id: String) -> bool:
 	return (id == "phoenix_feather" and revival_spent) or (ITEMS[id].get("unique", false) and relics.has(id))
@@ -676,3 +701,11 @@ func claim_battle_recovery() -> bool:
 	_heal(battle_recovery_amount())
 	battle_rewards.recovery_claimed = true
 	return true
+
+func abandon_battle_rewards() -> void:
+	if not battle_rewards.is_empty():
+		battle_rewards.gold_claimed = true
+		battle_rewards.relic_claimed = true
+		battle_rewards.recovery_claimed = true
+	pending_upgrades = 0
+	upgrade_choices.clear()

@@ -5,8 +5,8 @@ signal experience_changed(level: int, current: int, required: int)
 signal leveled_up(new_level: int)
 
 @export_range(1, 100) var max_level: int = 25
-@export var first_level_requirement: int = 20
-@export var requirement_increase: int = 12
+@export var first_level_requirement: int = 15
+@export var requirement_increase: int = 7
 var level: int = 1
 var experience: int = 0
 var total_experience: int = 0
@@ -18,7 +18,7 @@ func experience_required() -> int:
 	var increase := requirement_increase
 	for step in range(1, level):
 		required += increase
-		increase += step
+		increase += 1
 	return maxi(1, required)
 
 func add_experience(amount: int) -> void:

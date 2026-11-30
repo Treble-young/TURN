@@ -29,39 +29,38 @@ position = Vector2(550, 338)
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=1106448386]
 
 [node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=64771402]
-position = Vector2(230, 216)
+position = Vector2(350, 216)
 script = ExtResource("3")
 enemy_kind = "yeti"
-count = 2
 
 [node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=502951205]
 position = Vector2(169, 323)
 script = ExtResource("3")
 enemy_kind = "yeti"
-count = 2
 encounter_variant = 2
 
 [node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1168969846]
-position = Vector2(237, 435)
+position = Vector2(350, 435)
 script = ExtResource("3")
 enemy_kind = "yeti"
-count = 2
+
+[node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=1574195480]
+position = Vector2(564, 544)
+script = ExtResource("3")
+enemy_kind = "gold_thief"
 
 [node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1927759625]
-position = Vector2(864, 449)
+position = Vector2(750, 449)
 script = ExtResource("3")
 enemy_kind = "yeti"
-count = 2
 
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1640769849]
 position = Vector2(947, 340)
 script = ExtResource("3")
 enemy_kind = "yeti"
-count = 2
 encounter_variant = 2
 
 [node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=395876611]
-position = Vector2(838, 233)
+position = Vector2(750, 233)
 script = ExtResource("3")
 enemy_kind = "yeti"
-count = 2

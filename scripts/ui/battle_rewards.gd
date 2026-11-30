@@ -10,6 +10,7 @@ var picker: Node
 var card_views: Dictionary = {}
 var all_received: Label
 var animations := 0
+var leave_confirmation: Control
 func _ready() -> void:
 	layer = 90
 	var root := Control.new()
@@ -73,10 +74,11 @@ func _button(text: String, callback: Callable, disabled: bool = false) -> Button
 	button.add_theme_stylebox_override("hover",_style(Rect2(779,113,735,177)))
 	button.add_theme_stylebox_override("pressed",_style(Rect2(21,338,735,177)))
 	button.add_theme_stylebox_override("disabled",_style(Rect2(779,338,735,177)))
-	for state in ["font_color","font_hover_color","font_pressed_color"]: button.add_theme_color_override(state,Color("#452b17"))
+	button.add_theme_stylebox_override("focus",_style(Rect2(779,113,735,177)))
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]: button.add_theme_color_override(state,Color("#452b17"))
 	button.pressed.connect(callback)
 	return button
-func _card(title: String, icon: Texture2D, text: String, action: String, callback: Callable, disabled: bool, skip: bool = false) -> Control:
+func _card(title: String, icon: Texture2D, text: String, action: String, callback: Callable, disabled: bool) -> Control:
 	var card := Control.new()
 	card.custom_minimum_size = Vector2(270,360)
 	var content := Control.new()
@@ -101,26 +103,19 @@ func _card(title: String, icon: Texture2D, text: String, action: String, callbac
 	heading.size = Vector2(250,36)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(heading)
-	var description := UI.label(text,17,Color("#452b17"))
-	description.position = Vector2(25,210)
-	description.size = Vector2(240,83)
+	var description := UI.label(text,16,Color("#452b17"))
+	description.position = Vector2(25,205)
+	description.size = Vector2(240,108)
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	description.max_lines_visible = 4
+	description.max_lines_visible = 5
 	description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	description.tooltip_text = text
 	description.mouse_filter = Control.MOUSE_FILTER_PASS
 	content.add_child(description)
 	var button := _button(action,callback,disabled)
-	button.position = Vector2(40,300)
+	button.position = Vector2(40,322)
 	button.size = button.custom_minimum_size
 	content.add_child(button)
-	if skip:
-		var leave := Button.new()
-		leave.text = "放弃此遗物"
-		leave.position = Vector2(70,345)
-		leave.size = Vector2(150,28)
-		leave.pressed.connect(_skip_relic)
-		content.add_child(leave)
 	return card
 
 func _refresh() -> void:
@@ -146,15 +141,15 @@ func _refresh() -> void:
 		match key:
 			"gold": card = _card("金币",preload("res://assets/ui/stats/gold.png"),"× %d" % reward.gold,"领取金币",_gold,false)
 			"relic":
-				var description := str(Expedition.ITEMS[id].name)+"\n"+str(Expedition.ITEMS[id].effect)
-				if not Expedition.can_receive_relic(id): description += "\n背包已满或已持有唯一遗物"
-				card = _card("遗物",UI.relic_icon(id),description,"领取遗物",_relic,not Expedition.can_receive_relic(id),true)
+				var description := str(Expedition.ITEMS[id].effect)
+				if not Expedition.can_receive_relic(id): description += "\n已持有该唯一遗物"
+				card = _card(str(Expedition.ITEMS[id].name),UI.relic_icon(id),description,"领取遗物",_relic,not Expedition.can_receive_relic(id))
 			"upgrade": card = _card("升级",preload("res://assets/ui/stats/level.png"),"可选择强化 × %d" % Expedition.pending_upgrades,"选择强化",_upgrade,false)
 			"recovery": card = _card("恢复生命",preload("res://assets/ui/stats/health.png"),"恢复%d点生命值" % Expedition.battle_recovery_amount(),"恢复生命",_recovery,false)
 		card_views[key] = card
 	cards.position.x = (1152.0-visible_keys.size()*270-maxi(0,visible_keys.size()-1)*18)/2
-	next_button.disabled = not visible_keys.is_empty() or animations>0
-	next_button.tooltip_text = "请先处理可领取的奖励。" if next_button.disabled else ""
+	next_button.disabled = false
+	next_button.tooltip_text = ""
 	all_received.visible = visible_keys.is_empty() and animations==0
 
 func _animate_claim(card: Control) -> void:
@@ -173,7 +168,7 @@ func _animate_claim(card: Control) -> void:
 	tween.tween_callback(func():
 		card.queue_free()
 		animations -= 1
-		next_button.disabled = not card_views.is_empty() or animations>0
+		next_button.disabled = false
 		all_received.visible = card_views.is_empty() and animations==0)
 
 func _recovery() -> void:
@@ -186,18 +181,49 @@ func _gold() -> void:
 func _relic() -> void:
 	Expedition.claim_battle_relic()
 	_refresh()
-func _skip_relic() -> void:
-	var dialog := ConfirmationDialog.new()
-	dialog.dialog_text = "确定放弃这件遗物？"
-	stage.add_child(dialog)
-	dialog.confirmed.connect(func():
-		Expedition.skip_battle_relic()
-		_refresh()
-		dialog.queue_free())
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
 func _upgrade() -> void:
 	if picker != null: picker.begin()
 func _continue() -> void:
-	if next_button.disabled: return
+	if is_instance_valid(leave_confirmation): return
+	if not card_views.is_empty():
+		_show_leave_confirmation()
+	else:
+		_leave()
+
+func _show_leave_confirmation() -> void:
+	leave_confirmation = Control.new()
+	leave_confirmation.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.add_child(leave_confirmation)
+	var shade := ColorRect.new()
+	shade.color = Color(0,0,0,0.65)
+	shade.size = Vector2(1152,648)
+	leave_confirmation.add_child(shade)
+	var paper := TextureRect.new()
+	paper.texture = preload("res://assets/ui/parchment/confirmation_panel.png")
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.position = Vector2(276,174)
+	paper.size = Vector2(600,300)
+	paper.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	leave_confirmation.add_child(paper)
+	var text := UI.label("尚有未领取的奖励，确认离开？",25,Color("#452b17"))
+	text.position = Vector2(316,240)
+	text.size = Vector2(520,50)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	leave_confirmation.add_child(text)
+	var confirm := _button("确认",_leave)
+	confirm.position = Vector2(341,347)
+	leave_confirmation.add_child(confirm)
+	var cancel := _button("取消",_cancel_leave)
+	cancel.position = Vector2(601,347)
+	leave_confirmation.add_child(cancel)
+	cancel.grab_focus()
+
+func _cancel_leave() -> void:
+	if is_instance_valid(leave_confirmation):
+		leave_confirmation.queue_free()
+		leave_confirmation = null
+	next_button.grab_focus()
+
+func _leave() -> void:
+	Expedition.abandon_battle_rewards()
 	get_tree().change_scene_to_file("res://scenes/expedition/route_map.tscn")

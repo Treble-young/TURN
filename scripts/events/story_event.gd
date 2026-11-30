@@ -16,7 +16,7 @@ var exchange_overlay: Control
 var exchange_choice := -1
 
 func _ready() -> void:
-	if not Expedition.active or not Expedition.node_pending or Expedition.current_kind not in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST]:
+	if not Expedition.active or not Expedition.node_pending or Expedition.current_kind not in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST, Expedition.Kind.WISH]:
 		get_tree().change_scene_to_file.bind(MAP).call_deferred()
 		return
 	if Expedition.current_kind == Expedition.Kind.SHOP:
@@ -28,7 +28,12 @@ func _ready() -> void:
 		event = StoryEventDefinition.new()
 		event.title = "休憩之所"
 		event.background_id = 12
-		event.story = "夜色渐深，营火驱散了山间的寒意。你放下行囊，可以在此休息、整理背包，或替营地的旅人完成一份小委托。"
+		event.story = "夜色渐深，营火驱散了山间的寒意。你放下行囊，可以在此休息、研习剑法，或替营地的旅人完成一份小委托。"
+	elif Expedition.current_kind == Expedition.Kind.WISH:
+		event = StoryEventDefinition.new()
+		event.title = "秘藏之地"
+		event.background = preload("res://assets/backgrounds/treasure_chest.png")
+		event.story = "眼前的宝箱装满了宝物，但下方的法阵限制着每一个贪婪的人。"
 	else:
 		event = Expedition.current_story_event()
 	if event == null:
@@ -148,6 +153,9 @@ func _refresh_choices() -> void:
 		choices.remove_child(child)
 		child.queue_free()
 	shared_header.refresh()
+	if Expedition.current_kind == Expedition.Kind.WISH:
+		_refresh_treasure()
+		return
 	if Expedition.current_kind == Expedition.Kind.REST:
 		_refresh_rest()
 		return
@@ -169,7 +177,7 @@ func _refresh_choices() -> void:
 		var allowed := Expedition.can_choose_event(index)
 		var button := _button(choice.text, _choose.bind(index), not allowed)
 		if not allowed:
-			button.tooltip_text = "金币不足" if Expedition.gold < choice.gold_cost else ("没有可以交换的遗物" if choice.exchange_relic else "背包已满、已持有此遗物或生命不足")
+			button.tooltip_text = "金币不足" if Expedition.gold < choice.gold_cost else ("没有可以交换的遗物" if choice.exchange_relic else "已持有此唯一遗物或生命不足")
 		elif not choice.relic_id.is_empty():
 			button.tooltip_text = Expedition.ITEMS[choice.relic_id]["effect"]
 
@@ -254,7 +262,7 @@ func _refresh_shop() -> void:
 		button.icon = UI.relic_icon(id)
 		button.expand_icon = true
 		button.add_theme_constant_override("icon_max_width", 36)
-		button.tooltip_text = "背包已满或已持有该唯一遗物" if blocked else ("金币不足" if Expedition.gold < price else item["effect"])
+		button.tooltip_text = "已持有该唯一遗物" if blocked else ("金币不足" if Expedition.gold < price else item["effect"])
 	var leave := _button("收好行囊，继续前进", _shop_leave)
 	leave.custom_minimum_size = Vector2(450, 450.0 * 177.0 / 735.0)
 
@@ -274,13 +282,57 @@ func _refresh_rest() -> void:
 	if Expedition.rest_entry_healed > 0:
 		narrative.text += "\n营火药囊已恢复%d点生命。" % roundi(Expedition.rest_entry_healed)
 	_button("休息\n恢复%d点生命" % roundi(Expedition.rest_heal_amount()),_rest_action.bind(0))
-	_button("整理背包\n遗物槽位 +1",_rest_action.bind(1))
+	_button("研习剑法\n获得18经验值",_rest_action.bind(1))
 	_button("接受委托\n获得8金币",_rest_action.bind(2))
 
 func _rest_action(action: int) -> void:
 	if not Expedition.node_pending: return
 	match action:
 		0: Expedition.complete_rest()
-		1: Expedition.organize_backpack()
+		1: Expedition.study_swordsmanship()
 		2: Expedition.accept_rest_commission()
 	_refresh_choices()
+
+func _refresh_treasure() -> void:
+	choices.position = Vector2(680,82)
+	narrative.text = event.story if Expedition.node_pending else Expedition.report
+	if not Expedition.node_pending:
+		_button("继续旅途",func(): get_tree().change_scene_to_file(MAP))
+		return
+	for index in Expedition.offers.size():
+		var id: String = Expedition.offers[index]
+		var item: Dictionary = Expedition.ITEMS[id]
+		var button := _button("",_treasure_pick.bind(id),not Expedition.can_receive_relic(id))
+		var icon := TextureRect.new()
+		icon.texture = UI.relic_icon(id)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.position = Vector2(28,32)
+		icon.size = Vector2(32,32)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(icon)
+		var heading := UI.label("%s个遗物 · %s" % ["第一" if index == 0 else "第二",item.name],17,Color("#452b17"))
+		heading.position = Vector2(67,14)
+		heading.size = Vector2(315,25)
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(heading)
+		var detail := UI.label(item.effect,14,Color("#452b17"))
+		detail.position = Vector2(67,41)
+		detail.size = Vector2(315,51)
+		detail.max_lines_visible = 3
+		detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(detail)
+		button.tooltip_text = item.effect
+	var both := _button("我全都要\n失去6点生命与等量上限 · 获得以上两个遗物",_treasure_all,not Expedition.can_take_all_treasure())
+	both.add_theme_font_size_override("font_size",16)
+	if both.disabled: both.tooltip_text = "需要生命和生命上限均大于6，且能领取两件遗物。"
+
+func _treasure_pick(id: String) -> void:
+	Expedition.complete_wish(id)
+	_refresh_choices()
+
+func _treasure_all() -> void:
+	if Expedition.take_all_treasure(): _refresh_choices()

@@ -26,7 +26,7 @@ func check() -> void:
 	await process_frame
 	assert(e.gold == before_gold and e.relics.is_empty())
 	var reward = arena.get_child(arena.get_child_count()-1)
-	assert(reward.cards.get_child_count() == 4 and reward.next_button.disabled)
+	assert(reward.cards.get_child_count() == 4 and not reward.next_button.disabled)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://.godot/reward-cards-preview.png")
@@ -44,13 +44,7 @@ func check() -> void:
 	assert(e.pending_upgrades == 0 and not paused)
 	await create_timer(0.6).timeout
 	assert(not reward.next_button.disabled)
-	# Full-bag rewards remain pending and can be explicitly discarded.
-	e.battle_rewards.relic_claimed = false
-	e.relic_capacity = 1
-	assert(not e.claim_battle_relic())
-	e.skip_battle_relic()
-	assert(e.battle_rewards.relic_claimed)
-	print("PASS: in-battle stats only/no heal or popup; 3 reward cards; separate single-use claims; multi-level settlement upgrades; full bag skip; continue guard")
+	print("PASS: battle stats, independent rewards, multi-upgrade picker and unrestricted continue")
 	for child in root.get_node("MusicManager").get_children():
 		if child is AudioStreamPlayer:
 			child.stop()

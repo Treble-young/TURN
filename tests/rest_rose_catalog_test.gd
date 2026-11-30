@@ -44,7 +44,7 @@ func check() -> void:
 	var gold_before: int = e.gold
 	view._rest_action(2)
 	assert(e.gold==gold_before+8 and not e.node_pending)
-	assert(not e.organize_backpack() and not e.accept_rest_commission())
+	assert(not e.study_swordsmanship() and not e.accept_rest_commission())
 	assert(view.choices.get_child_count()==1)
 	print("PASS: editable shared catalog, gold 6/10/14, 13 backgrounds, rose purchase/full-heal/unique/icon, removed relics, rest layout and mutually exclusive commission")
 	for child in root.get_node("MusicManager").get_children():

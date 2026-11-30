@@ -171,7 +171,7 @@ func _refresh_backpack() -> void:
 	var total := 0
 	for count: int in Expedition.relics.values():
 		total += count
-	backpack_button.tooltip_text = "遗物槽位：%d / %d" % [total, Expedition.relic_capacity]
+	backpack_button.tooltip_text = "已持有遗物：%d" % total
 	if not backpack.visible:
 		return
 	for child in backpack_items.get_children():
@@ -440,7 +440,7 @@ func _confirm_node() -> void:
 	if TideTransition.busy or not Expedition.enter_node(selected.x, selected.y):
 		return
 	var scene := ARENA if Expedition.is_battle(Expedition.current_kind) else VISIT
-	if Expedition.current_kind in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST]:
+	if Expedition.current_kind in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST, Expedition.Kind.WISH]:
 		scene = "res://scenes/events/story_event.tscn"
 	TideTransition.change_scene(scene)
 

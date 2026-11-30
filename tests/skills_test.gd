@@ -50,7 +50,7 @@ func check() -> void:
 	for id in catalog.SKILLS: e.upgrades[id] = catalog.SKILLS[id].max
 	p.refresh_skills()
 	assert(is_equal_approx(p.max_charge_time,1.05) and p.shadow_target_limit == 5)
-	assert(p.skill_form_duration() == 20)
+	assert(p.skill_form_duration() == 15)
 	p.opening_ready = true
 	assert(p.consume_opening() == 2 and p.consume_opening() == 1)
 	var enemy = get_nodes_in_group("enemies")[0]
@@ -74,10 +74,10 @@ func check() -> void:
 	assert(foe.stun_remaining == 4 and p.health == 55 and p.opening_ready)
 	e.upgrades["light_long"] = 5
 	e.upgrades["light_short"] = 0
-	assert(p.skill_form_duration() == 30)
+	assert(p.skill_form_duration() == 25)
 	p.current_form = p.Form.SHADOW
 	e.upgrades["shadow_long"] = 0
-	assert(p.skill_form_duration() == 10)
+	assert(p.skill_form_duration() == 5)
 	assert(e.skill("pierce") == 3)
 	p.current_form = p.Form.LIGHT
 	p.charge_time = p.max_charge_time

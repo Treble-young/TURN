@@ -31,29 +31,30 @@ position = Vector2(999, 370)
 [node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=1366081740]
 position = Vector2(241, 133)
 script = ExtResource("3")
-enemy_kind = "slime_large"
-count = 2
+enemy_kind = "golem"
 
 [node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=827826364]
 position = Vector2(230, 369)
 script = ExtResource("3")
-enemy_kind = "slime_large"
-count = 2
+enemy_kind = "golem"
 
 [node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=481615683]
 position = Vector2(118, 264)
 script = ExtResource("3")
 enemy_kind = "shaman"
-count = 2
 
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1881932773]
 position = Vector2(122, 465)
 script = ExtResource("3")
 enemy_kind = "shaman"
-count = 2
+
+[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=1977377524]
+position = Vector2(68, 372)
+script = ExtResource("3")
+enemy_kind = "shaman"
+encounter_variant = 2
 
 [node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1210787986]
 position = Vector2(238, 574)
 script = ExtResource("3")
-enemy_kind = "slime_large"
-count = 2
+enemy_kind = "golem"
