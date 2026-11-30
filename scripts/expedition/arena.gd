@@ -6,6 +6,7 @@ const SUCCUBUS := preload("res://scripts/enemies/succubus.gd")
 const GOLD_THIEF := preload("res://scripts/enemies/gold_thief.gd")
 const SPIDER_MATRIARCH := preload("res://scripts/enemies/spider_matriarch.gd")
 const SPIDER_EGG := preload("res://scripts/enemies/spider_egg.gd")
+const BATTLE_HUD := preload("res://scripts/ui/battle_hud.gd")
 const MAP := "res://scenes/expedition/route_map.tscn"
 const FIELD := Rect2(40, 107, 1072, 498)
 const GOLD := Color("#e5c082")
@@ -19,12 +20,7 @@ const SPAWN_POINTS := [
 
 @onready var player: EclipsePlayer = $Player
 @onready var hud: CanvasLayer = $HUD
-var font: SystemFont
-var status_label: Label
-var health_label: Label
-var shield_label: Label
-var wave_label: Label
-var experience_bar: ProgressBar
+var battle_hud: BATTLE_HUD
 var progress: ExperienceProgress
 var waves: Array = []
 var wave_index := -1
@@ -59,7 +55,6 @@ func _ready() -> void:
 	player.experience_bonus_percent = 25 if Expedition.relics.has("soul_lantern") else 0
 	player.experience_remainder = Expedition.experience_remainder
 	var library = load("res://assets/maps/map_library.tres")
-	var definition = library.definition_for(Expedition.floor_number, Expedition.stage, Expedition.lane)
 	var map_scene: PackedScene = library.map_for(Expedition.current_kind, Expedition.floor_number, Expedition.stage, Expedition.lane)
 	if get_tree().has_meta("battle_map_override"):
 		map_scene = load(get_tree().get_meta("battle_map_override"))
@@ -85,20 +80,16 @@ func _ready() -> void:
 			if marker.wave == number + 1:
 				for index in marker.count: units.append(marker.enemy_kind)
 		waves.append(units)
-	_build_hud()
-	if definition != null:
-		_add_label(definition.display_name, Vector2(42, 82), Vector2(650, 22), 14, TEXT)
-	player.health_changed.connect(_update_health)
-	player.shield_changed.connect(_update_shield)
+	battle_hud = BATTLE_HUD.new()
+	battle_hud.name = "BattleHUD"
+	hud.add_child(battle_hud)
+	battle_hud.bind_player(player)
 	player.form_changed.connect(_replenish_shield)
 	if Expedition.relics.has("eclipse_shield"):
 		player.set_shield(player.max_health * START_SHIELD_RATIO)
 	player.died.connect(_defeat)
-	progress.experience_changed.connect(_update_experience)
 	progress.leveled_up.connect(_level_up)
 	add_child(preload("res://scripts/upgrades/upgrade_picker.gd").new())
-	_update_health(player.health, player.max_health)
-	_update_experience(progress.level, progress.experience, progress.experience_required())
 	if waves.is_empty():
 		_victory()
 	else:
@@ -120,11 +111,9 @@ func _process(delta: float) -> void:
 		return
 	if wave_index == waves.size() - 1:
 		collecting = true
-		wave_label.text = "战斗完成 · 正在拾取经验"
 		return
 	if intermission < 0.0:
 		intermission = 1.15
-		wave_label.text = "下一波即将到来"
 	intermission -= delta
 	if intermission <= 0.0:
 		_spawn_next_wave()
@@ -137,7 +126,6 @@ func _spawn_next_wave() -> void:
 			continue
 		for spot in marker.spawn_positions():
 			_spawn(marker.enemy_kind, spot)
-	wave_label.text = "第 %d / %d 波" % [wave_index + 1, waves.size()]
 
 func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> void:
 	var is_boss := kind == "boss"
@@ -182,7 +170,7 @@ func _level_up(new_level: int) -> void:
 	var bonus := Expedition.max_health(new_level) - player.max_health
 	player.max_health += bonus
 	player.attack_damage = Expedition.damage(new_level)
-	_update_health(player.health, player.max_health)
+	battle_hud.update_health(player.health, player.max_health)
 
 func _replenish_shield(_form: int) -> void:
 	if not collecting and not finished and not player.is_dead:
@@ -221,57 +209,12 @@ func _draw() -> void:
 	draw_arc(center, 147.0, 0.0, TAU, 96, Color("#424054"), 1.0, true)
 	draw_arc(center, 164.0, 0.0, TAU, 96, Color("#424054"), 1.0, true)
 
-func _build_hud() -> void:
-	font = SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
-	var title := "第 %d 层  /  %s" % [Expedition.floor_number, Expedition.KIND_NAMES[Expedition.current_kind]]
-	_add_label(title, Vector2(40, 16), Vector2(304, 39), 25, GOLD)
-	wave_label = _add_label("", Vector2(42, 58), Vector2(300, 26), 16, TEXT)
-	health_label = _add_label("", Vector2(371, 19), Vector2(215, 34), 20, TEXT)
-	shield_label = _add_label("", Vector2(371, 55), Vector2(215, 22), 16, Color("#a6d8ec"))
-	shield_label.hide()
-	status_label = _add_label("", Vector2(632, 19), Vector2(478, 34), 19, TEXT)
-	experience_bar = ProgressBar.new()
-	experience_bar.position = Vector2(632, 59)
-	experience_bar.size = Vector2(306, 13)
-	experience_bar.show_percentage = false
-	experience_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("#91bb78")
-	fill.set_corner_radius_all(4)
-	experience_bar.add_theme_stylebox_override("fill", fill)
-	hud.add_child(experience_bar)
-	_add_label("WASD / 方向键移动   ·   空格 / 左键攻击   ·   Esc 暂停", Vector2(42, 610), Vector2(1068, 30), 15, TEXT)
-
-func _add_label(value: String, at: Vector2, area: Vector2, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.position = at
-	label.size = area
-	label.text = value
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", font)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	hud.add_child(label)
-	return label
-
-func _update_health(current: float, maximum: float) -> void:
-	health_label.text = "生命 %d / %d" % [roundi(current), roundi(maximum)]
-
-func _update_shield(current: float) -> void:
-	shield_label.visible = not finished
-	shield_label.text = "护盾 %.1f" % current
-
-func _update_experience(level: int, current: int, required: int) -> void:
-	status_label.text = "等级 %d    经验 %d / %d" % [level, current, required] if required > 0 else "等级 %d    已满级" % level
-	experience_bar.max_value = maxf(1.0, required)
-	experience_bar.value = current if required > 0 else 1.0
-
 func _result(title: String, message: String, action: String) -> void:
 	MusicManager.set_context(&"non_combat")
 	player.lock_combat()
 	player.set_shield(0.0)
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
 	var dim := ColorRect.new()
 	dim.color = Color(0.06, 0.05, 0.08, 0.76)
 	dim.size = Vector2(1152, 648)

@@ -51,7 +51,8 @@ func _ready() -> void:
 	sprite.animation_changed.connect(_fit_animation_size)
 	sprite.frame_changed.connect(_frame_changed)
 	sprite.play(&"move")
-	_build_health_bar()
+	if not get_parent().is_in_group("hide_enemy_combat_ui"):
+		_build_health_bar()
 	bounds_map = get_tree().get_first_node_in_group("battle_bounds")
 	_constrain_to_map()
 	target = get_tree().get_first_node_in_group("player")
@@ -133,7 +134,7 @@ func take_damage(amount: float, shadow_damage: bool = false) -> void:
 	if is_dead or amount <= 0:
 		return
 	health = maxf(0.0, health - amount)
-	health_bar.update_health(health, stats.max_health)
+	_update_health_bar()
 	_show_damage_number(amount, shadow_damage)
 	if health <= 0:
 		is_dead = true
@@ -174,9 +175,15 @@ func _build_health_bar() -> void:
 	health_bar.position = Vector2(0, (sprite.offset.y + float(head_positions[stats.frames_path])) * stats.visual_scale - 12)
 	health_bar.z_index = 20
 	add_child(health_bar)
-	health_bar.update_health(health, stats.max_health)
+	_update_health_bar()
+
+func _update_health_bar() -> void:
+	if health_bar != null:
+		health_bar.update_health(health, stats.max_health)
 
 func _show_damage_number(amount: float, shadow_damage: bool = false) -> void:
+	if health_bar == null:
+		return
 	var number := DAMAGE_NUMBER.new()
 	number.amount = amount
 	number.ink = Color("#c18aff") if shadow_damage else Color("#ffe069")
@@ -252,7 +259,7 @@ func _shaman_frame() -> void:
 		var ally := _heal_target()
 		if is_instance_valid(ally):
 			ally.health = minf(ally.stats.max_health, ally.health + stats.damage * stats.heal_multiplier)
-			ally.health_bar.update_health(ally.health, ally.stats.max_health)
+			ally._update_health_bar()
 			var effect := AnimatedSprite2D.new()
 			effect.sprite_frames = preload("res://assets/enemies/heal_effect_frames.tres")
 			effect.sprite_frames = effect.sprite_frames.duplicate()

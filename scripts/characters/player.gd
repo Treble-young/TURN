@@ -17,9 +17,11 @@ const TRANSITION_FRAMES = preload("res://assets/characters/hero/transitions/tran
 var is_transforming: bool = false
 var _frozen_enemies: Dictionary = {}
 @export var form_duration: float = 20.0
+@export var show_form_debug := true
 @export var combo_grace_duration: float = 0.18
 var current_form: Form = Form.SHADOW
 var form_remaining: float = 20.0
+var _form_phase_duration: float = 20.0
 var combo_stage: int = 0
 var _combo_queued: bool = false
 var _combo_grace: float = 0.0
@@ -62,14 +64,15 @@ var facing_right: bool = false
 
 func _ready() -> void:
 	health = max_health
-	form_remaining = skill_form_duration()
-	var hud := CanvasLayer.new()
-	add_child(hud)
-	_form_label = Label.new()
-	_form_label.position = Vector2(940, 78)
-	_form_label.add_theme_font_size_override("font_size", 16)
-	_form_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(_form_label)
+	_reset_form_timer()
+	if show_form_debug:
+		var hud := CanvasLayer.new()
+		add_child(hud)
+		_form_label = Label.new()
+		_form_label.position = Vector2(940, 78)
+		_form_label.add_theme_font_size_override("font_size", 16)
+		_form_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud.add_child(_form_label)
 	experience_progress.leveled_up.connect(func(new_level: int): leveled_up.emit(new_level))
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.frame_changed.connect(_on_attack_frame)
@@ -116,7 +119,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if is_transforming:
 		velocity = Vector2.ZERO
-		_form_label.text = "TURN..."
+		if _form_label != null:
+			_form_label.text = "TURN..."
 		return
 	_advance_form(_delta)
 	if is_transforming:
@@ -125,22 +129,24 @@ func _physics_process(_delta: float) -> void:
 		_combo_grace = maxf(0.0, _combo_grace - _delta)
 		if _combo_grace == 0.0:
 			combo_stage = 0
-	_form_label.text = "%s  %.1fs" % ["SHADOW" if current_form == Form.SHADOW else "LIGHT", form_remaining]
-	if current_form == Form.SHADOW and combo_stage < 3 and ((is_attacking and sprite.frame >= 2) or _combo_grace > 0.0):
-		_form_label.text += "  CHAIN!"
-	_form_label.modulate = Color("d69dff") if current_form == Form.SHADOW else Color("ffe0a2")
-	if slow_remaining > 0: _form_label.text += "  SLOW %.1fs" % slow_remaining
-	if web_health > 0.0: _form_label.text += "  蛛丝 %d" % ceili(web_health)
+	if _form_label != null:
+		_form_label.text = "%s  %.1fs" % ["SHADOW" if current_form == Form.SHADOW else "LIGHT", form_remaining]
+		if current_form == Form.SHADOW and combo_stage < 3 and ((is_attacking and sprite.frame >= 2) or _combo_grace > 0.0):
+			_form_label.text += "  CHAIN!"
+		_form_label.modulate = Color("d69dff") if current_form == Form.SHADOW else Color("ffe0a2")
+		if slow_remaining > 0: _form_label.text += "  SLOW %.1fs" % slow_remaining
+		if web_health > 0.0: _form_label.text += "  蛛丝 %d" % ceili(web_health)
 	_hurt_timer = maxf(0.0, _hurt_timer - _delta)
 	sprite.modulate = Color(1, 0.6, 0.6) if _hurt_timer > 0 else Color.WHITE
 	if is_charging:
 		_turn_charge(Input.get_axis("move_left","move_right"))
 		if not _charge_release_requested:
 			charge_time = minf(charge_time + _delta, max_charge_time)
-		_form_label.text += "  CHARGE %d%%" % roundi(charge_time / maxf(0.01, max_charge_time) * 100)
+		if _form_label != null:
+			_form_label.text += "  CHARGE %d%%" % roundi(charge_time / maxf(0.01, max_charge_time) * 100)
 		if not Input.is_action_pressed("attack"):
 			release_light_charge()
-	if vulnerability_remaining > 0.0:
+	if _form_label != null and vulnerability_remaining > 0.0:
 		_form_label.text += "\n易伤 %.1fs" % vulnerability_remaining
 	if current_form == Form.LIGHT and Input.is_action_just_pressed("attack"):
 		attack()
@@ -226,7 +232,7 @@ func _restore_enemies() -> void:
 func _finish_transformation() -> void:
 	current_form = Form.LIGHT if current_form == Form.SHADOW else Form.SHADOW
 	is_transforming = false
-	form_remaining = skill_form_duration()
+	_reset_form_timer()
 	_restore_enemies()
 	_play_animation(&"idle")
 	opening_ready = Expedition.skill("opening") > 0
@@ -464,6 +470,14 @@ func skill_form_duration() -> float:
 	if current_form == Form.LIGHT:
 		return maxf(0.1, form_duration + 2 * (Expedition.skill("light_long") - Expedition.skill("light_short")))
 	return maxf(0.1, form_duration + 2 * (Expedition.skill("shadow_long") - Expedition.skill("shadow_short")))
+
+func _reset_form_timer() -> void:
+	_form_phase_duration = skill_form_duration()
+	form_remaining = _form_phase_duration
+
+func form_time_ratio() -> float:
+	# Skill changes affect the next phase, just as they do for the combat timer.
+	return clampf(form_remaining / _form_phase_duration, 0.0, 1.0)
 
 # Keep shared level/relic attack bonuses intact; light alone gains its initial +10.
 func form_attack_damage(shadow: bool) -> float:

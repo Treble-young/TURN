@@ -14,7 +14,7 @@ func _ready() -> void:
 		# Scale against the attack on entry rather than the floor/difficulty multipliers.
 		stats.max_health = maxf(1.0, target.attack_damage * HITS_AT_BASE_DAMAGE * Expedition.enemy_health_modifier())
 		health = stats.max_health
-		health_bar.update_health(health, stats.max_health)
+		_update_health_bar()
 	var bounds: Rect2 = bounds_map.arena_bounds if is_instance_valid(bounds_map) else Rect2(40, 107, 1072, 498)
 	var inset := minf(stats.body_radius, bounds.size.x * 0.25)
 	left_edge = bounds.position.x + inset
