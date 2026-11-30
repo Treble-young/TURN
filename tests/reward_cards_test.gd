@@ -26,7 +26,7 @@ func check() -> void:
 	await process_frame
 	assert(e.gold == before_gold and e.relics.is_empty())
 	var reward = arena.get_child(arena.get_child_count()-1)
-	assert(reward.cards.get_child_count() == 3 and reward.next_button.disabled)
+	assert(reward.cards.get_child_count() == 4 and reward.next_button.disabled)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://.godot/reward-cards-preview.png")
@@ -35,12 +35,15 @@ func check() -> void:
 	assert(not e.claim_battle_gold())
 	reward._relic()
 	assert(e.used_relic_slots() == 1 and not e.claim_battle_relic())
+	reward._recovery()
 	reward._upgrade()
 	assert(paused and picker.choosing)
 	picker._choose(e.upgrade_choices[0])
 	assert(e.pending_upgrades == 1 and paused)
 	picker._choose(e.upgrade_choices[0])
-	assert(e.pending_upgrades == 0 and not paused and not reward.next_button.disabled)
+	assert(e.pending_upgrades == 0 and not paused)
+	await create_timer(0.6).timeout
+	assert(not reward.next_button.disabled)
 	# Full-bag rewards remain pending and can be explicitly discarded.
 	e.battle_rewards.relic_claimed = false
 	e.relic_capacity = 1

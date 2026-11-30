@@ -28,15 +28,15 @@ position = Vector2(252, 356)
 
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=1404704132]
 
-[node name="Spawn" type="Marker2D" parent="EnemySpawns" unique_id=1777298781]
-position = Vector2(964, 441)
-script = ExtResource("3")
-enemy_kind = "beetle"
-
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1849433637]
-position = Vector2(963, 304)
+position = Vector2(973, 304)
 script = ExtResource("3")
-enemy_kind = "beetle"
+enemy_kind = "goblin_stone_thrower"
+
+[node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=1443837246]
+position = Vector2(977, 431)
+script = ExtResource("3")
+enemy_kind = "goblin_stone_thrower"
 
 [node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=1576039979]
 position = Vector2(841, 576)

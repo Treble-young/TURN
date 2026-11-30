@@ -1,12 +1,15 @@
 extends CanvasLayer
 const UI := preload("res://scripts/expedition/expedition_ui.gd")
 const SHEET := preload("res://assets/events/choices.png")
-const PAPER := preload("res://assets/ui/route/background.png")
+const PAPER := preload("res://assets/ui/parchment/reward_card.png")
 var experience_gained := 0
 var stage: Control
 var cards: HBoxContainer
 var next_button: Button
 var picker: Node
+var card_views: Dictionary = {}
+var all_received: Label
+var animations := 0
 func _ready() -> void:
 	layer = 90
 	var root := Control.new()
@@ -32,7 +35,7 @@ func _ready() -> void:
 	stage.add_child(detail)
 	cards = HBoxContainer.new()
 	cards.position = Vector2(70,135)
-	cards.add_theme_constant_override("separation",25)
+	cards.add_theme_constant_override("separation",18)
 	stage.add_child(cards)
 	picker = null
 	for child in get_parent().get_children():
@@ -42,6 +45,12 @@ func _ready() -> void:
 	next_button.position = Vector2(820,555)
 	next_button.size = Vector2(260,260.0*177/735)
 	stage.add_child(next_button)
+	all_received = UI.label("已领取所有奖励",32,UI.GOLD)
+	all_received.position = Vector2(226,285)
+	all_received.size = Vector2(700,70)
+	all_received.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stage.add_child(all_received)
+	all_received.hide()
 	_refresh()
 func _layout() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
@@ -67,19 +76,23 @@ func _button(text: String, callback: Callable, disabled: bool = false) -> Button
 	for state in ["font_color","font_hover_color","font_pressed_color"]: button.add_theme_color_override(state,Color("#452b17"))
 	button.pressed.connect(callback)
 	return button
-func _card(title: String, icon: Texture2D, text: String, action: String, callback: Callable, disabled: bool, skip: bool = false) -> void:
+func _card(title: String, icon: Texture2D, text: String, action: String, callback: Callable, disabled: bool, skip: bool = false) -> Control:
 	var card := Control.new()
-	card.custom_minimum_size = Vector2(290,395)
+	card.custom_minimum_size = Vector2(270,360)
+	var content := Control.new()
+	content.size = Vector2(290,386.6667)
+	content.scale = Vector2.ONE*(270.0/290.0)
 	cards.add_child(card)
+	card.add_child(content)
 	var art := TextureRect.new()
 	art.texture = PAPER
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(art)
+	content.add_child(art)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var picture := Node2D.new()
-	card.add_child(picture)
+	content.add_child(picture)
 	var ratio := minf(120.0/icon.get_width(),120.0/icon.get_height())
 	var icon_size := icon.get_size()*ratio
 	picture.draw.connect(func(): picture.draw_texture_rect(icon,Rect2(Vector2(85,35)+(Vector2(120,120)-icon_size)/2,icon_size),false))
@@ -87,38 +100,86 @@ func _card(title: String, icon: Texture2D, text: String, action: String, callbac
 	heading.position = Vector2(20,165)
 	heading.size = Vector2(250,36)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	card.add_child(heading)
+	content.add_child(heading)
 	var description := UI.label(text,17,Color("#452b17"))
 	description.position = Vector2(25,210)
 	description.size = Vector2(240,83)
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	card.add_child(description)
+	description.max_lines_visible = 4
+	description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	description.tooltip_text = text
+	description.mouse_filter = Control.MOUSE_FILTER_PASS
+	content.add_child(description)
 	var button := _button(action,callback,disabled)
 	button.position = Vector2(40,300)
 	button.size = button.custom_minimum_size
-	card.add_child(button)
+	content.add_child(button)
 	if skip:
 		var leave := Button.new()
 		leave.text = "放弃此遗物"
-		leave.position = Vector2(70,355)
+		leave.position = Vector2(70,345)
 		leave.size = Vector2(150,28)
 		leave.pressed.connect(_skip_relic)
-		card.add_child(leave)
+		content.add_child(leave)
+	return card
+
 func _refresh() -> void:
-	for child in cards.get_children():
-		cards.remove_child(child)
-		child.queue_free()
 	var reward: Dictionary = Expedition.battle_rewards
-	_card("金币", preload("res://assets/ui/stats/gold.png"), "× %d" % reward.gold, "已领取" if reward.gold_claimed else "领取金币", _gold, reward.gold_claimed)
+	var visible_keys: Array[String] = []
+	if not reward.gold_claimed and reward.gold>0: visible_keys.append("gold")
 	var id: String = reward.relic
-	var received: bool = reward.relic_claimed
-	var relic_icon: Texture2D = preload("res://assets/ui/route/treasure.tres") if id.is_empty() else UI.relic_icon(id)
-	var description := "本场未掉落遗物" if id.is_empty() else str(Expedition.ITEMS[id].name)+"\n"+str(Expedition.ITEMS[id].effect)
-	if not id.is_empty() and not received and not Expedition.can_receive_relic(id): description += "\n背包已满或已持有唯一遗物"
-	_card("遗物",relic_icon,description,"已处理" if received else "领取遗物",_relic,received or not Expedition.can_receive_relic(id),not received)
-	_card("升级",preload("res://assets/ui/stats/level.png"),"可选择强化 × %d" % Expedition.pending_upgrades,"选择强化" if Expedition.pending_upgrades > 0 else "已完成",_upgrade,Expedition.pending_upgrades <= 0)
-	next_button.disabled = not reward.gold_claimed or not reward.relic_claimed or Expedition.pending_upgrades > 0
-	next_button.tooltip_text = "请领取金币、领取或放弃遗物，并完成强化选择。" if next_button.disabled else ""
+	if not id.is_empty() and not reward.relic_claimed: visible_keys.append("relic")
+	if Expedition.pending_upgrades>0: visible_keys.append("upgrade")
+	if not reward.get("recovery_claimed",true) and Expedition.health<Expedition.max_health(): visible_keys.append("recovery")
+	for key in card_views.keys():
+		if not key in visible_keys:
+			var card: Control = card_views[key]
+			card_views.erase(key)
+			_animate_claim(card)
+	for key in visible_keys:
+		if card_views.has(key):
+			# Rebuild only the still-present card so quantities/availability stay current.
+			var previous: Control = card_views[key]
+			cards.remove_child(previous)
+			previous.queue_free()
+		var card: Control
+		match key:
+			"gold": card = _card("金币",preload("res://assets/ui/stats/gold.png"),"× %d" % reward.gold,"领取金币",_gold,false)
+			"relic":
+				var description := str(Expedition.ITEMS[id].name)+"\n"+str(Expedition.ITEMS[id].effect)
+				if not Expedition.can_receive_relic(id): description += "\n背包已满或已持有唯一遗物"
+				card = _card("遗物",UI.relic_icon(id),description,"领取遗物",_relic,not Expedition.can_receive_relic(id),true)
+			"upgrade": card = _card("升级",preload("res://assets/ui/stats/level.png"),"可选择强化 × %d" % Expedition.pending_upgrades,"选择强化",_upgrade,false)
+			"recovery": card = _card("恢复生命",preload("res://assets/ui/stats/health.png"),"恢复%d点生命值" % Expedition.battle_recovery_amount(),"恢复生命",_recovery,false)
+		card_views[key] = card
+	cards.position.x = (1152.0-visible_keys.size()*270-maxi(0,visible_keys.size()-1)*18)/2
+	next_button.disabled = not visible_keys.is_empty() or animations>0
+	next_button.tooltip_text = "请先处理可领取的奖励。" if next_button.disabled else ""
+	all_received.visible = visible_keys.is_empty() and animations==0
+
+func _animate_claim(card: Control) -> void:
+	animations += 1
+	card.reparent(stage,true)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for node in card.find_children("*","Button",true,false): node.disabled = true
+	card.pivot_offset = card.size/2
+	var start := card.position
+	var tween := create_tween()
+	tween.tween_property(card,"position",start+Vector2(0,-26),0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(card,"scale",Vector2.ONE*1.06,0.14)
+	tween.tween_property(card,"position",start+Vector2(0,48),0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(card,"scale",Vector2.ONE*0.9,0.3)
+	tween.parallel().tween_property(card,"modulate:a",0,0.3)
+	tween.tween_callback(func():
+		card.queue_free()
+		animations -= 1
+		next_button.disabled = not card_views.is_empty() or animations>0
+		all_received.visible = card_views.is_empty() and animations==0)
+
+func _recovery() -> void:
+	if Expedition.claim_battle_recovery():
+		get_parent().player.health = Expedition.health
+		_refresh()
 func _gold() -> void:
 	Expedition.claim_battle_gold()
 	_refresh()

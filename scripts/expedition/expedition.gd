@@ -45,6 +45,7 @@ const KIND_DETAILS := [
 ]
 # icon 按图集从左到右、从上到下编号。
 const ITEMS := {
+	"sun_covenant": {"icon": 3, "name": "偏光圣契", "effect": "光形态伤害提高 100%，影形态伤害降低 50%。", "price": 0, "unique": true, "event_only": true},
 	"blood_rose": {"icon_path":"res://assets/ui/relics/blood_rose.png", "name":"染血玫瑰", "effect":"获得时立即恢复所有生命值。", "price":16, "unique":true, "full_heal":true},
 	"fine_soft_armor": {"icon": 0, "name": "精良软甲", "effect": "战斗中每次形态切换完成后，获得 5 点护盾。", "price": 16, "unique": true, "event_only": true},
 	"blade": {"icon": 4, "name": "磨锋石", "effect": "攻击伤害 +4", "price": 18},
@@ -476,7 +477,7 @@ func win_battle(remaining_health: float, progress: ExperienceProgress, defer_rew
 	var earned := base_gold + 2 * (floor_number - 1) + 3 * int(relics.get("coin", 0))
 	if relics.has("victory_badge"):
 		earned = ceili(earned * 1.20)
-	battle_rewards = {"gold": earned, "gold_claimed": not defer_rewards, "relic": "", "relic_claimed": true}
+	battle_rewards = {"gold": earned, "gold_claimed": not defer_rewards, "relic": "", "relic_claimed": true, "recovery_claimed": not defer_rewards}
 	if not defer_rewards: gold += earned
 	var result := "获得 %d 金币" % earned
 	if current_kind == Kind.ELITE and relics.has("homeward_ember"):
@@ -661,4 +662,17 @@ func accept_rest_commission() -> bool:
 	gold += 8
 	report = "你替营地的旅人整理好物资，获得了8枚金币作为报酬。"
 	node_pending = false
+	return true
+
+func battle_recovery_amount() -> int:
+	var ratio := health/maxf(1,max_health())
+	if ratio>0.75: return 1
+	if ratio>0.50: return 2
+	if ratio>0.25: return 3
+	return 4
+
+func claim_battle_recovery() -> bool:
+	if battle_rewards.is_empty() or battle_rewards.get("recovery_claimed",true) or health>=max_health(): return false
+	_heal(battle_recovery_amount())
+	battle_rewards.recovery_claimed = true
 	return true

@@ -28,47 +28,32 @@ position = Vector2(576, 385)
 
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=546030077]
 
-[node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=1144200920]
-position = Vector2(230, 216)
-script = ExtResource("3")
-
 [node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=1680849738]
 position = Vector2(234, 487)
 script = ExtResource("3")
+
+[node name="Spawn8" type="Marker2D" parent="EnemySpawns" unique_id=2136450764]
+position = Vector2(776, 342)
+script = ExtResource("3")
+enemy_kind = "beetle"
 encounter_variant = 2
 
-[node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=311743921]
-position = Vector2(821, 224)
+[node name="Spawn10" type="Marker2D" parent="EnemySpawns" unique_id=1907867507]
+position = Vector2(780, 435)
 script = ExtResource("3")
-enemy_kind = "goblin_stone_thrower"
+enemy_kind = "beetle"
+encounter_variant = 2
+
+[node name="Spawn9" type="Marker2D" parent="EnemySpawns" unique_id=1437588810]
+position = Vector2(228, 272)
+script = ExtResource("3")
 
 [node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1369748271]
-position = Vector2(110, 369)
+position = Vector2(119, 377)
 script = ExtResource("3")
 enemy_kind = "shaman"
 
-[node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1619295492]
-position = Vector2(954, 394)
-script = ExtResource("3")
-enemy_kind = "beetle"
-
-[node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=2047733010]
-position = Vector2(581, 555)
-script = ExtResource("3")
-enemy_kind = "slime_large"
-
-[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=292701810]
-position = Vector2(578, 253)
-script = ExtResource("3")
-enemy_kind = "slime_large"
-encounter_variant = 2
-
-[node name="Succubus" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(876, 291)
-script = ExtResource("3")
-enemy_kind = "succubus"
-
-[node name="GoldThief" type="Marker2D" parent="EnemySpawns"]
+[node name="GoldThief" type="Marker2D" parent="EnemySpawns" unique_id=1205909990]
 position = Vector2(120, 430)
 script = ExtResource("3")
 enemy_kind = "gold_thief"

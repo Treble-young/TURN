@@ -37,14 +37,10 @@ enemy_kind = "goblin_stone_thrower"
 [node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1720902209]
 position = Vector2(889, 188)
 script = ExtResource("3")
-enemy_kind = "goblin_stone_thrower"
-count = 2
 
 [node name="StoneThrower" type="Marker2D" parent="EnemySpawns" unique_id=1274490072]
 position = Vector2(142, 532)
 script = ExtResource("3")
-enemy_kind = "goblin_stone_thrower"
-count = 2
 
 [node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=872253156]
 position = Vector2(889, 537)
@@ -56,6 +52,11 @@ position = Vector2(921, 366)
 script = ExtResource("3")
 enemy_kind = "slime_medium"
 encounter_variant = 2
+
+[node name="HardReinforcement3" type="Marker2D" parent="EnemySpawns" unique_id=1844867063]
+position = Vector2(122, 234)
+script = ExtResource("3")
+enemy_kind = "gold_thief"
 
 [node name="HardReinforcement2" type="Marker2D" parent="EnemySpawns" unique_id=973825823]
 position = Vector2(136, 355)

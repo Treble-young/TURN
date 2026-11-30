@@ -59,7 +59,7 @@ func _build_menu() -> void:
 	panel.resized.connect(layout)
 	layout.call()
 	var paper := TextureRect.new()
-	paper.texture = preload("res://assets/ui/parchment/card.png")
+	paper.texture = preload("res://assets/ui/parchment/esc_panel.png")
 	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	paper.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	paper.position = Vector2(351,24)

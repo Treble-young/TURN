@@ -28,35 +28,20 @@ position = Vector2(585, 378)
 
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=88033349]
 
-[node name="StoneThrower" type="Marker2D" parent="EnemySpawns" unique_id=191931681]
-position = Vector2(587, 526)
-script = ExtResource("3")
-enemy_kind = "slime_medium"
-
-[node name="StoneThrower2" type="Marker2D" parent="EnemySpawns" unique_id=1734758423]
-position = Vector2(437, 279)
-script = ExtResource("3")
-enemy_kind = "slime_medium"
-
-[node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=1561960633]
-position = Vector2(830, 470)
-script = ExtResource("3")
-enemy_kind = "shaman"
-encounter_variant = 1
-
 [node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=759292133]
 position = Vector2(361, 472)
 script = ExtResource("3")
-enemy_kind = "shaman"
-encounter_variant = 2
+
+[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=1017472130]
+position = Vector2(279, 378)
+script = ExtResource("3")
+enemy_kind = "goblin_stone_thrower"
+
+[node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1992790631]
+position = Vector2(358, 281)
+script = ExtResource("3")
 
 [node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=792200772]
-position = Vector2(583, 155)
+position = Vector2(772, 380)
 script = ExtResource("3")
-enemy_kind = "shaman"
-encounter_variant = 2
-
-[node name="HardReinforcement" type="Marker2D" parent="EnemySpawns" unique_id=2019879113]
-position = Vector2(733, 284)
-script = ExtResource("3")
-enemy_kind = "slime_medium"
+enemy_kind = "golem"

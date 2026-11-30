@@ -28,6 +28,7 @@ var _form_label: Label
 @export var move_speed: float = 240.0
 @export var max_health: float = 100.0
 @export var attack_damage: float = 18.0
+@export var light_base_damage_bonus: float = 10.0
 @export var attack_range: float = 105.0
 @export var hurt_invulnerability: float = 0.6
 @export var max_charge_time: float = 1.5
@@ -133,6 +134,7 @@ func _physics_process(_delta: float) -> void:
 	_hurt_timer = maxf(0.0, _hurt_timer - _delta)
 	sprite.modulate = Color(1, 0.6, 0.6) if _hurt_timer > 0 else Color.WHITE
 	if is_charging:
+		_turn_charge(Input.get_axis("move_left","move_right"))
 		if not _charge_release_requested:
 			charge_time = minf(charge_time + _delta, max_charge_time)
 		_form_label.text += "  CHARGE %d%%" % roundi(charge_time / maxf(0.01, max_charge_time) * 100)
@@ -235,7 +237,7 @@ func _finish_transformation() -> void:
 		if current_form == Form.LIGHT and Expedition.skill("dawn") > 0 and not enemy.is_boss:
 			enemy.stun_remaining = maxf(enemy.stun_remaining, 1 + Expedition.skill("dawn"))
 		elif web_health <= 0.0 and current_form == Form.SHADOW and Expedition.skill("eclipse") > 0:
-			deal_skill_hit(enemy, attack_damage * (0.6 + 0.2 * Expedition.skill("eclipse")), true, false)
+			deal_skill_hit(enemy, form_attack_damage(true) * (0.6 + 0.2 * Expedition.skill("eclipse")), true, false)
 	form_changed.emit(current_form)
 
 func _exit_tree() -> void:
@@ -322,7 +324,7 @@ func _on_attack_frame() -> void:
 	_attack_hit = true
 	var multiplier := (1.0 + 0.1 * Expedition.skill("shadow_damage")) * consume_opening()
 	if combo_stage == 3: multiplier *= 1.0 + 0.3 * Expedition.skill("combo")
-	var damage: float = attack_damage * [1.0, 1.1, 1.5][clampi(combo_stage - 1, 0, 2)] * multiplier
+	var damage: float = form_attack_damage(true) * [1.0, 1.1, 1.5][clampi(combo_stage - 1, 0, 2)] * multiplier
 	if web_health > 0.0:
 		_cut_web(damage)
 		return
@@ -390,7 +392,7 @@ func release_light_charge() -> void:
 
 func _release_light_swing() -> void:
 	is_charging = false
-	_light_shot_damage = attack_damage * lerpf(1.0, max_charge_multiplier, clampf(charge_time / maxf(0.01, max_charge_time), 0.0, 1.0))
+	_light_shot_damage = form_attack_damage(false) * lerpf(1.0, max_charge_multiplier, clampf(charge_time / maxf(0.01, max_charge_time), 0.0, 1.0))
 	_light_shot_damage *= 1.0 + 0.1 * Expedition.skill("light_damage")
 	if charge_time >= max_charge_time - 0.001: _light_shot_damage *= 1.0 + 0.25 * Expedition.skill("full_charge")
 	sprite.play()
@@ -463,6 +465,13 @@ func skill_form_duration() -> float:
 		return maxf(0.1, form_duration + 2 * (Expedition.skill("light_long") - Expedition.skill("light_short")))
 	return maxf(0.1, form_duration + 2 * (Expedition.skill("shadow_long") - Expedition.skill("shadow_short")))
 
+# Keep shared level/relic attack bonuses intact; light alone gains its initial +10.
+func form_attack_damage(shadow: bool) -> float:
+	var base := attack_damage if shadow else attack_damage + light_base_damage_bonus
+	if Expedition.relics.has("sun_covenant"):
+		base *= 0.5 if shadow else 2.0
+	return base
+
 func consume_opening() -> float:
 	if not opening_ready: return 1.0
 	opening_ready = false
@@ -479,7 +488,7 @@ func deal_skill_hit(enemy: Node2D, amount: float, shadow: bool, allow_mark: bool
 	enemy.take_damage(amount, shadow)
 	if triggered:
 		enemy.form_mark = -1
-		if not enemy.is_dead: enemy.take_damage(attack_damage * (0.2 + 0.2 * mark_level), shadow)
+		if not enemy.is_dead: enemy.take_damage(form_attack_damage(shadow) * (0.2 + 0.2 * mark_level), shadow)
 	elif allow_mark and mark_level > 0 and not enemy.is_dead:
 		enemy.form_mark = int(shadow)
 	if enemy.is_dead and shadow and Expedition.skill("leech") > 0:
@@ -488,3 +497,16 @@ func deal_skill_hit(enemy: Node2D, amount: float, shadow: bool, allow_mark: bool
 		while shadow_kills >= threshold:
 			shadow_kills -= threshold
 			restore_health(1)
+
+func _turn_charge(horizontal: float) -> void:
+	if not is_charging or current_form != Form.LIGHT or _charge_release_requested or is_dead or is_transforming or combat_locked or absf(horizontal)<0.01: return
+	var right := horizontal>0
+	if right == facing_right: return
+	var frame := sprite.frame
+	var frame_progress := sprite.frame_progress
+	var was_playing := sprite.is_playing()
+	facing_right = right
+	facing_direction = Vector2.RIGHT if right else Vector2.LEFT
+	_play_animation(&"attack")
+	sprite.set_frame_and_progress(frame,frame_progress)
+	if not was_playing: sprite.pause()

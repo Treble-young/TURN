@@ -12,7 +12,7 @@ func check() -> void:
 	p.is_charging = true
 	p.charge_time = p.max_charge_time
 	p._release_light_swing()
-	assert(is_equal_approx(p._light_shot_damage,p.attack_damage*3*1.3*1.5))
+	assert(is_equal_approx(p._light_shot_damage,p.form_attack_damage(false)*3*1.3*1.5))
 	var enemies := []
 	for i in range(3):
 		var enemy = load("res://scenes/enemies/enemy.tscn").instantiate()

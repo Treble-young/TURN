@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StoryEventDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/events/event_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/events/event_choice.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/events/priest.png" id="3"]
+
+[sub_resource type="Resource" id="Blessing"]
+script = ExtResource("2")
+text = "接受祝祷\n恢复 30 点生命值"
+heal = 30.0
+result_text = "牧师将手轻放在你的伤口上，温暖的光芒驱散了疼痛。你恢复了 30 点生命值，向他道谢后继续前行。"
+
+[sub_resource type="Resource" id="Covenant"]
+script = ExtResource("2")
+text = "立下光之誓约 · 获得偏光圣契\n光伤害 +100% · 影伤害 −50%"
+relic_id = "sun_covenant"
+result_text = "你接过偏光圣契，金色纹路随誓言亮起，脚下的影子却暗淡了几分。\n获得唯一遗物：偏光圣契。光形态伤害提高 100%，影形态伤害降低 50%。"
+
+[resource]
+script = ExtResource("1")
+event_id = "priest_covenant"
+title = "光之誓约"
+npc_name = "牧师"
+background_id = 13
+portrait = ExtResource("3")
+story = "阳光穿过高耸的拱廊，一位牧师在祭坛前拦住了你。他望向你的伤口，又看了看你脚下的影子：『我可以为你疗伤，也可以将这份圣契交给你。它会让光芒更盛，却也会削弱与你相伴的暗影。旅人，你愿接受哪一种祝福？』"
+min_floor = 1
+max_floor = 4
+choices = Array[ExtResource("2")]([SubResource("Blessing"), SubResource("Covenant")])

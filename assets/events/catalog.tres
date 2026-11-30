@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=8 format=3]
+[gd_resource type="Resource" load_steps=9 format=3]
 [ext_resource type="Script" path="res://scripts/events/event_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/events/event_definition.gd" id="2"]
 [ext_resource type="Resource" path="res://assets/events/blacksmith.tres" id="3"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://assets/events/church.tres" id="5"]
 [ext_resource type="Resource" path="res://assets/events/tavern.tres" id="6"]
 [ext_resource type="Resource" path="res://assets/events/witch_lake.tres" id="7"]
+[ext_resource type="Resource" path="res://assets/events/priest_covenant.tres" id="8"]
 [resource]
 script = ExtResource("1")
-events = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+events = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])

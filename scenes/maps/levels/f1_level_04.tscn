@@ -29,28 +29,22 @@ position = Vector2(600, 350)
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=942181920]
 
 [node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=1924813798]
-position = Vector2(400, 200)
+position = Vector2(210, 199)
 script = ExtResource("3")
 enemy_kind = "shaman"
+
+[node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=201994640]
+position = Vector2(945, 518)
+script = ExtResource("3")
+enemy_kind = "gold_thief"
 
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=383619988]
-position = Vector2(300, 350)
-script = ExtResource("3")
-enemy_kind = "shaman"
-encounter_variant = 2
-
-[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=1470785258]
-position = Vector2(900, 350)
+position = Vector2(607, 536)
 script = ExtResource("3")
 enemy_kind = "shaman"
 encounter_variant = 2
 
 [node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1533057998]
-position = Vector2(603, 519)
-script = ExtResource("3")
-enemy_kind = "shaman"
-
-[node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1841303278]
-position = Vector2(800, 200)
+position = Vector2(951, 209)
 script = ExtResource("3")
 enemy_kind = "shaman"
