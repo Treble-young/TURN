@@ -70,7 +70,7 @@ var battle_rewards: Dictionary = {}
 var upgrades: Dictionary = {}
 var pending_upgrades := 0
 var upgrade_choices: Array[String] = []
-var upgrades_chosen := 0
+var upgrade_history: Array[String] = []
 
 var rng := RandomNumberGenerator.new()
 var maps: Array = []
@@ -110,7 +110,7 @@ func start_run(requested_seed: int = -1, selected_difficulty: int = Difficulty.S
 	upgrades.clear()
 	pending_upgrades = 0
 	upgrade_choices.clear()
-	upgrades_chosen = 0
+	upgrade_history.clear()
 	difficulty = clampi(selected_difficulty, 0, 2) as Difficulty
 	experience_remainder = 0
 	if requested_seed < 0:
@@ -653,7 +653,7 @@ func skill(id: String) -> int:
 func next_upgrade_choices() -> Array[String]:
 	if pending_upgrades <= 0: return []
 	if upgrade_choices.is_empty():
-		upgrade_choices = SKILLS.offers(upgrades, hash("skills:%d:%d" % [run_seed,upgrades_chosen]))
+		upgrade_choices = SKILLS.offers(upgrades, hash("skills:%d:%d" % [run_seed, upgrade_history.size()]))
 	return upgrade_choices.duplicate()
 
 func choose_upgrade(id: String) -> bool:
@@ -661,7 +661,7 @@ func choose_upgrade(id: String) -> bool:
 	if skill(id) >= SKILLS.SKILLS[id].max: return false
 	upgrades[id] = skill(id) + 1
 	pending_upgrades -= 1
-	upgrades_chosen += 1
+	upgrade_history.append(id)
 	upgrade_choices.clear()
 	return true
 

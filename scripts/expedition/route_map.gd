@@ -14,15 +14,7 @@ const DRAG_THRESHOLD := 8.0
 const INK := Color("#533727")
 const ROUTE_OFFSETS := [Vector2(0, 0), Vector2(-18, 9), Vector2(12, -5), Vector2(8, -9), Vector2(-10, 5)]
 const ROUTE_BACKGROUND = preload("res://assets/ui/route/background.png")
-const NODE_ICONS = [
-	preload("res://assets/ui/route/battle.tres"),
-	preload("res://assets/ui/route/elite.tres"),
-	preload("res://assets/ui/route/boss.tres"),
-	preload("res://assets/ui/route/shop.tres"),
-	preload("res://assets/ui/route/rest.tres"),
-	preload("res://assets/ui/route/encounter.tres"),
-	preload("res://assets/ui/route/treasure.tres"),
-]
+
 
 var scroll: ScrollContainer
 var canvas: Control
@@ -37,6 +29,8 @@ var shared_header: Control
 var backpack_button: Button
 var backpack: PanelContainer
 var backpack_items: VBoxContainer
+var upgrade_panel: PanelContainer
+var upgrade_rows: VBoxContainer
 var paper_style: StyleBoxTexture
 var tracking_drag := false
 var dragging := false
@@ -57,6 +51,7 @@ func _ready() -> void:
 	_build_canvas()
 	_build_sidebar()
 	_build_backpack()
+	_build_upgrade_history()
 	_build_nodes()
 	_update_details()
 	_scroll_to_frontier.call_deferred()
@@ -67,9 +62,11 @@ func _draw() -> void:
 
 func _build_header() -> void:
 	shared_header = preload("res://scripts/ui/expedition_header.gd").new()
+	shared_header.show_upgrade_history = true
 	add_child(shared_header)
 	backpack_button = shared_header.backpack_button
 	shared_header.backpack_pressed.connect(_toggle_backpack)
+	shared_header.upgrades_pressed.connect(_toggle_upgrade_history)
 
 func _build_canvas() -> void:
 	scroll = ScrollContainer.new()
@@ -164,6 +161,7 @@ func _build_backpack() -> void:
 	backpack.hide()
 
 func _toggle_backpack() -> void:
+	upgrade_panel.hide()
 	backpack.visible = not backpack.visible
 	_refresh_backpack()
 
@@ -179,6 +177,90 @@ func _refresh_backpack() -> void:
 		child.queue_free()
 	preload("res://scripts/ui/relic_slots.gd").populate(backpack_items)
 
+func _build_upgrade_history() -> void:
+	upgrade_panel = PanelContainer.new()
+	upgrade_panel.name = "UpgradeHistory"
+	upgrade_panel.z_index = 20
+	add_child(upgrade_panel)
+	upgrade_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	var style := UI.box(UI.PANEL, UI.GOLD, 1, 6)
+	UI.set_margins(style, 14, 12)
+	upgrade_panel.add_theme_stylebox_override("panel", style)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 9)
+	upgrade_panel.add_child(body)
+	var heading := HBoxContainer.new()
+	body.add_child(heading)
+	var title := UI.label("已选强化", 22, UI.GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heading.add_child(title)
+	var close_button := UI.action("关闭", upgrade_panel.hide)
+	close_button.custom_minimum_size = Vector2(58, 30)
+	heading.add_child(close_button)
+	body.add_child(HSeparator.new())
+	var list := ScrollContainer.new()
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(list)
+	upgrade_rows = VBoxContainer.new()
+	upgrade_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upgrade_rows.add_theme_constant_override("separation", 7)
+	list.add_child(upgrade_rows)
+	upgrade_rows.minimum_size_changed.connect(_layout_upgrade_history)
+	resized.connect(_layout_upgrade_history)
+	_layout_upgrade_history()
+	upgrade_panel.hide()
+
+func _layout_upgrade_history() -> void:
+	var width := minf(365, size.x - 24)
+	var center_x: float = shared_header.upgrades_button.get_rect().get_center().x
+	var left := clampf(center_x - width * 0.5, 12, size.x - width - 12)
+	upgrade_panel.offset_left = left - size.x
+	upgrade_panel.offset_right = left + width - size.x
+	upgrade_panel.offset_top = HEADER_HEIGHT + 8
+	var content_height := upgrade_rows.get_combined_minimum_size().y
+	var panel_height := clampf(content_height + 78, 112, 373)
+	upgrade_panel.offset_bottom = minf(upgrade_panel.offset_top + panel_height, size.y - 12)
+
+func _toggle_upgrade_history() -> void:
+	backpack.hide()
+	upgrade_panel.visible = not upgrade_panel.visible
+	if not upgrade_panel.visible:
+		return
+	var list := upgrade_rows.get_parent() as ScrollContainer
+	list.scroll_vertical = 0
+	for child in upgrade_rows.get_children():
+		upgrade_rows.remove_child(child)
+		child.queue_free()
+	if Expedition.upgrade_history.is_empty():
+		upgrade_rows.add_child(UI.label("本局尚未选择强化", 17, UI.SOFT))
+		return
+	var levels := {}
+	for index in Expedition.upgrade_history.size():
+		var id: String = Expedition.upgrade_history[index]
+		var previous: int = levels.get(id, 0)
+		levels[id] = previous + 1
+		var info: Dictionary = Expedition.SKILLS.SKILLS[id]
+		var card := PanelContainer.new()
+		var style := UI.box(Color("#372923"), UI.BORDER, 1, 5)
+		UI.set_margins(style, 10, 7)
+		card.add_theme_stylebox_override("panel", style)
+		upgrade_rows.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		card.add_child(row)
+		var number := UI.label(str(index + 1), 16, UI.GOLD)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.custom_minimum_size.x = 23
+		row.add_child(number)
+		var details_column := VBoxContainer.new()
+		details_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(details_column)
+		details_column.add_child(UI.label("%s　当前 %d / %d 级" % [info.name, Expedition.skill(id), info.max]))
+		details_column.add_child(UI.label("本次升至 %d 级" % (previous + 1), 15, UI.GOLD))
+		details_column.add_child(UI.label(info.description, 15, UI.SOFT))
+
 func _input(event: InputEvent) -> void:
 	if not is_instance_valid(scroll):
 		return
@@ -186,9 +268,12 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			var on_scrollbar := scroll.get_v_scroll_bar().get_global_rect().has_point(event.position)
 			var on_backpack := backpack.visible and backpack.get_global_rect().has_point(event.position)
+			var on_upgrades := upgrade_panel.visible and upgrade_panel.get_global_rect().has_point(event.position)
 			if backpack.visible and not on_backpack and not backpack_button.get_global_rect().has_point(event.position):
 				backpack.hide()
-			tracking_drag = scroll.get_global_rect().has_point(event.position) and not on_scrollbar and not on_backpack
+			if upgrade_panel.visible and not on_upgrades and not shared_header.upgrades_button.get_global_rect().has_point(event.position):
+				upgrade_panel.hide()
+			tracking_drag = scroll.get_global_rect().has_point(event.position) and not on_scrollbar and not on_backpack and not on_upgrades
 			dragging = false
 			drag_origin = event.position
 			drag_scroll_origin = scroll.scroll_vertical
@@ -286,7 +371,7 @@ func _build_nodes() -> void:
 			var button := Button.new()
 			var icon := TextureRect.new()
 			icon.name = "NodeIcon"
-			icon.texture = NODE_ICONS[kind]
+			icon.texture = UI.NODE_ICONS[kind]
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.position = Vector2(6.8, 6.8)

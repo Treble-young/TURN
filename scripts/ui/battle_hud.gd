@@ -2,23 +2,24 @@ extends Control
 
 const SHADOW_PORTRAIT := preload("res://assets/characters/hero/shadow/shadow_idle_left.png")
 const LIGHT_PORTRAIT := preload("res://assets/characters/hero/light/light_idle_left.png")
+const EXPERIENCE_BAR := preload("res://scripts/ui/experience_bar.gd")
+const PARCHMENT_FRAMES := preload("res://assets/ui/parchment/battle_hud_frame.png")
 const PORTRAIT_CROP := Rect2(149, 117, 146, 146)
+const VITALS_FRAME_REGION := Rect2(22, 62, 1728, 452)
+const FORM_FRAME_REGION := Rect2(16, 610, 1742, 218)
 const INK := Color("#392515")
-const PARCHMENT := Color("#f3d9a9")
-const FRAME := Color("#a27849")
 const SHADOW := Color("#291a3c")
 const LIGHT := Color("#fff0bd")
-const FORM_TRACK_SIZE := Vector2(230, 25)
-const PLAYER_PANEL_WIDTH := 329.0
-const FORM_FRAME_SIZE := Vector2(244, 39)
+const FORM_TRACK_SIZE := Vector2(216, 21)
+const PLAYER_PANEL_WIDTH := 332.0
+const FORM_FRAME_SIZE := Vector2(268, 39)
 
 var _player: EclipsePlayer
 var _player_panel: Control
 var _portrait: TextureRect
 var _health_bar: ProgressBar
 var _health_text: Label
-var _experience_bar: ProgressBar
-var _experience_text: Label
+var _experience_bar: EXPERIENCE_BAR
 var _shadow_clip: Control
 var _form_text: Label
 var _font: SystemFont
@@ -28,6 +29,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_font = SystemFont.new()
 	_font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
+	theme = Theme.new()
+	theme.default_font = _font
 	_build_player_panel()
 	_build_form_meter()
 	resized.connect(_fit_player_panel)
@@ -53,9 +56,7 @@ func update_health(current: float, maximum: float) -> void:
 	_health_text.text = "%d / %d" % [roundi(current), roundi(maximum)]
 
 func _update_experience(_level: int, current: int, required: int) -> void:
-	_experience_bar.max_value = maxi(1, required)
-	_experience_bar.value = current if required > 0 else 1
-	_experience_text.text = "%d / %d" % [current, required] if required > 0 else "已满级"
+	_experience_bar.update_progress(current, required)
 
 func _update_portrait(form: int) -> void:
 	var atlas := AtlasTexture.new()
@@ -78,31 +79,32 @@ func _update_form_meter() -> void:
 func _build_player_panel() -> void:
 	_player_panel = Control.new()
 	_place(self, _player_panel, Rect2(0, 0, PLAYER_PANEL_WIDTH, 96))
-	var plate := _panel(_player_panel, Rect2(49, 23, 280, 64), _style(PARCHMENT, 23, INK, 3))
-	_health_bar = _progress_bar(plate, Rect2(52, 10, 212, 23), Color("#683729"), Color("#bd4136"))
+	_add_frame(_player_panel, Rect2(15, 14, 317, 83), VITALS_FRAME_REGION)
+	_health_bar = _progress_bar(_player_panel, Rect2(102, 32, 199, 23), Color("#67392d"), Color("#bd4136"))
 	_health_text = _label(_health_bar, 16)
-	_experience_bar = _progress_bar(plate, Rect2(52, 37, 212, 17), Color("#3b3c22"), Color("#b6de43"))
-	_experience_text = _label(_experience_bar, 12)
+	_experience_bar = EXPERIENCE_BAR.new()
+	_place(_player_panel, _experience_bar, Rect2(102, 60, 199, 16))
 
-	var portrait_frame := _panel(_player_panel, Rect2(15, 14, 82, 82), _style(FRAME, 41, INK, 3))
-	var portrait_mask := _panel(portrait_frame, Rect2(6, 6, 70, 70), _style(PARCHMENT, 35, INK, 2))
-	portrait_mask.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var portrait_mask := _panel(_player_panel, Rect2(22, 22, 66, 66), _style(Color.WHITE, 33))
+	portrait_mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
 	_portrait = TextureRect.new()
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_place(portrait_mask, _portrait, Rect2(1, 1, 68, 68))
+	_place(portrait_mask, _portrait, Rect2(Vector2.ZERO, portrait_mask.size))
 
 func _build_form_meter() -> void:
-	var frame := _panel(self, Rect2(Vector2.ZERO, FORM_FRAME_SIZE), _style(PARCHMENT, 19, INK, 3))
+	var frame := _add_frame(self, Rect2(Vector2.ZERO, FORM_FRAME_SIZE), FORM_FRAME_REGION)
 	frame.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	frame.offset_left = -FORM_FRAME_SIZE.x * 0.5
 	frame.offset_right = FORM_FRAME_SIZE.x * 0.5
 	frame.offset_top = 16
 	frame.offset_bottom = frame.offset_top + FORM_FRAME_SIZE.y
-	var track := _panel(frame, Rect2(Vector2(7, 7), FORM_TRACK_SIZE), _style(LIGHT, 12))
+	var track_origin := (FORM_FRAME_SIZE - FORM_TRACK_SIZE) * 0.5
+	_panel(frame, Rect2(track_origin - Vector2.ONE, FORM_TRACK_SIZE + Vector2(2, 2)), _style(INK, 11))
+	var track := _panel(frame, Rect2(track_origin, FORM_TRACK_SIZE), _style(LIGHT, 10))
 	_shadow_clip = Control.new()
 	_shadow_clip.clip_contents = true
 	_place(track, _shadow_clip, Rect2(Vector2.ZERO, FORM_TRACK_SIZE))
-	_panel(_shadow_clip, Rect2(Vector2.ZERO, FORM_TRACK_SIZE), _style(SHADOW, 12))
+	_panel(_shadow_clip, Rect2(Vector2.ZERO, FORM_TRACK_SIZE), _style(SHADOW, 10))
 	_form_text = _label(track, 16)
 
 func _fit_player_panel() -> void:
@@ -135,6 +137,18 @@ func _panel(parent: Control, rect: Rect2, style: StyleBoxFlat) -> Panel:
 	panel.add_theme_stylebox_override("panel", style)
 	_place(parent, panel, rect)
 	return panel
+
+func _add_frame(parent: Control, rect: Rect2, region: Rect2) -> TextureRect:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = PARCHMENT_FRAMES
+	atlas.region = region
+	atlas.filter_clip = true
+	var frame := TextureRect.new()
+	frame.texture = atlas
+	frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_place(parent, frame, rect)
+	return frame
 
 func _place(parent: Control, control: Control, rect: Rect2) -> void:
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -12,7 +12,7 @@ func _ready() -> void:
 		# Scale against the attack on entry rather than the floor/difficulty multipliers.
 		stats.max_health = maxf(1.0, target.attack_damage * HITS_AT_BASE_DAMAGE * Expedition.enemy_health_modifier())
 		health = stats.max_health
-		_update_health_bar()
+		health_bar.update_health(health, stats.max_health)
 	travel_direction = Vector2.RIGHT.rotated(randf_range(0.0, TAU))
 	sprite.flip_h = travel_direction.x > 0.0
 	# Ignore combatants while retaining collisions with map props and walls.

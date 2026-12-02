@@ -65,6 +65,11 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "开始游戏"
 
+[node name="Guide" type="Button" parent="Center/Menu/Buttons"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "新手指引"
+
 [node name="Credits" type="Button" parent="Center/Menu/Buttons"]
 custom_minimum_size = Vector2(320, 52)
 layout_mode = 2

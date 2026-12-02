@@ -4,6 +4,7 @@ const SAVE_PATH := "user://settings.cfg"
 const WINDOW_SIZES: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]
 var volumes := {"Master": 1.0, "Music": 1.0, "SFX": 1.0}
 var window_size_index: int = 1
+var beginner_guide_seen := false
 var _window_request: int = 0
 
 func is_editor_embedded() -> bool:
@@ -15,6 +16,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
+		beginner_guide_seen = config.get_value("tutorial", "seen", false) == true
 		for bus in volumes:
 			var value = config.get_value("audio", bus, 1.0)
 			if value is float or value is int:
@@ -72,6 +74,7 @@ func save_settings() -> void:
 	var config := ConfigFile.new()
 	for bus in volumes:
 		config.set_value("audio", bus, volumes[bus])
+	config.set_value("tutorial", "seen", beginner_guide_seen)
 	config.set_value("display", "window_size_index", window_size_index)
 	var result := config.save(SAVE_PATH)
 	if result != OK:

@@ -6,6 +6,15 @@ const SOFT := Color("#c8ad89")
 const BACKGROUND := Color("#20191a")
 const PANEL := Color("#2b2120")
 const BORDER := Color("#674837")
+const NODE_ICONS = [
+	preload("res://assets/ui/route/battle.tres"),
+	preload("res://assets/ui/route/elite.tres"),
+	preload("res://assets/ui/route/boss.tres"),
+	preload("res://assets/ui/route/shop.tres"),
+	preload("res://assets/ui/route/rest.tres"),
+	preload("res://assets/ui/route/encounter.tres"),
+	preload("res://assets/ui/route/treasure.tres"),
+]
 const RELIC_ICONS := preload("res://assets/ui/relics/icons.png")
 const RELIC_ICON_SIZE := 128
 const RELIC_ICON_COLUMNS := 4

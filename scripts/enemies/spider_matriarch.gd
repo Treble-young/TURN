@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 func take_damage(amount: float, shadow_damage: bool = false) -> void:
 	if is_dead or amount <= 0 or sprite.animation == &"web": return
 	super.take_damage(amount,shadow_damage)
-	if is_dead and health_bar != null: health_bar.hide()
+	if is_dead: health_bar.hide()
 func _frame_changed() -> void:
 	if sprite.animation != &"web": super._frame_changed()
 func _animation_finished() -> void:
