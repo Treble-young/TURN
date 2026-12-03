@@ -5,6 +5,7 @@
 [node name="BattleMap" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1")
+background_style = 3
 test_battle_type = 0
 
 [node name="Ground" type="TileMapLayer" parent="."]

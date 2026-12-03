@@ -1,11 +1,12 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=3 format=3]
-[ext_resource type="Script" path="res://scripts/maps/level_definition.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/maps/levels/f2_level_04.tscn" id="2"]
+[gd_resource type="Resource" script_class="LevelDefinition" format=3 uid="uid://8pueps2i6per"]
+
+[ext_resource type="Script" uid="uid://bou13smt7ojk2" path="res://scripts/maps/level_definition.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4lhd7ssbh7lp" path="res://scenes/maps/levels/f2_level_04.tscn" id="2"]
+
 [resource]
 script = ExtResource("1")
 level_id = "f2_level_04"
-display_name = "第2层·待制作关卡04"
+display_name = "小鹿乱撞"
 map_scene = ExtResource("2")
 min_floor = 2
 max_floor = 2
-boss_level = false

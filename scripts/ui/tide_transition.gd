@@ -33,7 +33,7 @@ void fragment() {
 		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
 
 func _ready() -> void:
-	layer = 100
+	layer = 200
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	surface = TideSurface.new()
 	add_child(surface)

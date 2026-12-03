@@ -284,6 +284,11 @@ func _explode() -> void:
 
 func _constrain_to_map() -> void:
 	if not is_instance_valid(bounds_map): return
+	if bounds_map.has_method("constrain_point"):
+		var center := bounds_map.to_local(to_global($CollisionShape2D.position))
+		var clamped: Vector2 = bounds_map.constrain_point(center,stats.body_radius)
+		global_position += bounds_map.to_global(clamped)-bounds_map.to_global(center)
+		return
 	var bounds: Rect2 = bounds_map.arena_bounds.abs()
 	var radius := stats.body_radius
 	var low := bounds.position + Vector2.ONE * radius

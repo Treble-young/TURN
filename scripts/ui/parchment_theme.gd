@@ -13,8 +13,8 @@ static func make() -> Theme:
 	var theme := preload("res://scripts/expedition/expedition_ui.gd").make_theme()
 	for type in ["Button","OptionButton"]:
 		for state in ["normal","hover","pressed","disabled","focus"]:
-			var tint := Color("#fff0c8") if state in ["hover","focus"] else (Color("#d5bd95") if state=="pressed" else Color("#b4aa9a") if state=="disabled" else Color.WHITE)
-			theme.set_stylebox(state,type,style("button_long.png",tint))
+			var tint := Color("#fff0c8") if state == "hover" else (Color("#d5bd95") if state=="pressed" else Color("#b4aa9a") if state=="disabled" else Color.WHITE)
+			theme.set_stylebox(state,type,StyleBoxEmpty.new() if state == "focus" else style("button_long.png",tint))
 		for state in ["font_color","font_hover_color","font_focus_color","font_pressed_color"]:
 			theme.set_color(state,type,Color("#452b17"))
 		theme.set_color("font_disabled_color",type,Color("#796e5b"))

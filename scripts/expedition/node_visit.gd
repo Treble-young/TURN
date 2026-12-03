@@ -17,7 +17,7 @@ var body: VBoxContainer
 func _ready() -> void:
 	kind = Expedition.current_kind
 	if not Expedition.node_pending or kind < Expedition.Kind.SHOP or kind > Expedition.Kind.WISH:
-		get_tree().change_scene_to_file.bind(MAP).call_deferred()
+		TideTransition.change_scene.bind(MAP).call_deferred()
 		return
 	if kind in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST, Expedition.Kind.WISH]:
 		get_tree().change_scene_to_file.bind("res://scenes/events/story_event.tscn").call_deferred()
@@ -149,4 +149,4 @@ func _wish(id: String) -> void:
 
 func _return_to_map() -> void:
 	if not Expedition.node_pending:
-		get_tree().change_scene_to_file(MAP)
+		TideTransition.change_scene(MAP)

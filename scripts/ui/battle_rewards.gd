@@ -13,6 +13,7 @@ var animations := 0
 var leave_confirmation: Control
 func _ready() -> void:
 	layer = 90
+	MusicManager.set_context(&"non_combat")
 	var root := Control.new()
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -26,22 +27,16 @@ func _ready() -> void:
 	stage.size = Vector2(1152,648)
 	root.resized.connect(_layout)
 	_layout()
-	var title := UI.label("战斗胜利",34,UI.GOLD)
-	title.position = Vector2(50,28)
-	title.size = Vector2(500,45)
-	stage.add_child(title)
-	var detail := UI.label("拾取经验 %d · 当前等级 %d" % [experience_gained,Expedition.level],18)
-	detail.position = Vector2(52,80)
-	detail.size = Vector2(700,30)
-	stage.add_child(detail)
+	var header := preload("res://scripts/ui/expedition_header.gd").new()
+	header.show_upgrade_history = true
+	root.add_child(header)
 	cards = HBoxContainer.new()
 	cards.position = Vector2(70,135)
 	cards.add_theme_constant_override("separation",18)
 	stage.add_child(cards)
-	picker = null
-	for child in get_parent().get_children():
-		if child.get_script() == preload("res://scripts/upgrades/upgrade_picker.gd"): picker = child
-	if picker != null: picker.completed.connect(_refresh)
+	picker = preload("res://scripts/upgrades/upgrade_picker.gd").new()
+	add_child(picker)
+	picker.completed.connect(_refresh)
 	next_button = _button("继续前进", _continue)
 	next_button.position = Vector2(820,555)
 	next_button.size = Vector2(260,260.0*177/735)
@@ -173,7 +168,6 @@ func _animate_claim(card: Control) -> void:
 
 func _recovery() -> void:
 	if Expedition.claim_battle_recovery():
-		get_parent().player.health = Expedition.health
 		_refresh()
 func _gold() -> void:
 	Expedition.claim_battle_gold()
@@ -226,4 +220,4 @@ func _cancel_leave() -> void:
 
 func _leave() -> void:
 	Expedition.abandon_battle_rewards()
-	get_tree().change_scene_to_file("res://scenes/expedition/route_map.tscn")
+	TideTransition.change_scene("res://scenes/expedition/route_map.tscn")

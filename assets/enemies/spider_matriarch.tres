@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "赤腹母蛛"
-max_health = 800.0
+max_health = 1024.0
 experience_reward = 24
 damage = 16.0
 move_speed = 55.0

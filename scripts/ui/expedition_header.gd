@@ -25,6 +25,7 @@ var _experience_bar: EXPERIENCE_BAR
 var inventory: PanelContainer
 var inventory_items: VBoxContainer
 var last_values: Array = []
+var viewing_upgrades := false
 
 func _ready() -> void:
 	name = "ExpeditionHeader"
@@ -49,17 +50,16 @@ func _process(_delta: float) -> void:
 	if values != last_values:
 		last_values = values
 		refresh()
-		if is_instance_valid(inventory): _refresh_inventory()
+		if is_instance_valid(inventory) and not viewing_upgrades: _refresh_inventory()
 
 func refresh() -> void:
 	if is_instance_valid(upgrades_button):
 		var count := Expedition.upgrade_history.size()
 		upgrades_button.tooltip_text = "查看已选强化等级（%d 次）" % count
-		_experience_bar.update_progress(Expedition.experience, _experience_required())
 	queue_redraw()
 
 func _build_upgrades_button() -> void:
-	upgrades_button = UI.action("", func(): upgrades_pressed.emit())
+	upgrades_button = UI.action("", _open_upgrade_history)
 	upgrades_button.name = "LevelHistoryButton"
 	upgrades_button.custom_minimum_size = Vector2(100, BUTTON_HEIGHT)
 	upgrades_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -79,6 +79,7 @@ func _layout() -> void:
 	if is_instance_valid(upgrades_button):
 		# Match the centered drawing transform, including on ultrawide windows.
 		upgrades_button.position = Vector2(free_width * 0.5 + (MAP_LEVEL_X - 8) * ratio, origin.y)
+		_experience_bar.hide()
 		_experience_bar.position = Vector2(free_width * 0.5 + 790 * ratio, (HEIGHT - 18 * ratio) * 0.5)
 		_experience_bar.scale = Vector2.ONE * ratio
 		_experience_bar.size = Vector2(230, 18)
@@ -135,8 +136,7 @@ func _draw() -> void:
 	var level_x := MAP_LEVEL_X if show_upgrade_history else 685.0
 	_icon("level", level_x)
 	_number(str(Expedition.level), Vector2(level_x + 43, 22), 25)
-	if not show_upgrade_history:
-		_draw_experience()
+	_draw_experience()
 	draw_set_transform(Vector2.ZERO)
 
 func _experience_required() -> int:
@@ -157,6 +157,7 @@ func _draw_experience() -> void:
 	_number(caption, Vector2(bar.get_center().x - _number_width(caption, 20) * 0.5, 25), 20)
 
 func _open_backpack() -> void:
+	viewing_upgrades = false
 	if backpack_pressed.get_connections().size() > 0:
 		backpack_pressed.emit()
 		return
@@ -187,3 +188,29 @@ func _refresh_inventory() -> void:
 	inventory_items.add_child(UI.label("随身物品", 23, UI.GOLD))
 	preload("res://scripts/ui/relic_slots.gd").populate(inventory_items)
 	inventory_items.add_child(UI.action("关闭", _open_backpack))
+
+func _open_upgrade_history() -> void:
+	viewing_upgrades = true
+	if upgrades_pressed.get_connections().size() > 0:
+		upgrades_pressed.emit()
+		return
+	if is_instance_valid(inventory):
+		inventory.queue_free()
+		inventory = null
+		return
+	inventory = PanelContainer.new()
+	inventory.position = Vector2(maxf(12,size.x-410),78)
+	inventory.size = Vector2(385,390)
+	inventory.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.GOLD,1,6))
+	add_child(inventory)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	inventory.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	list.add_child(UI.label("已有强化",23,UI.GOLD))
+	for id in Expedition.upgrades:
+		var info: Dictionary = Expedition.SKILLS.SKILLS[id]
+		list.add_child(UI.label("%s · %d级\n%s" % [info.name,Expedition.skill(id),info.description],16))
+	list.add_child(UI.action("关闭",_open_upgrade_history))

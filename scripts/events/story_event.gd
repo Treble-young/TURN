@@ -17,7 +17,7 @@ var exchange_choice := -1
 
 func _ready() -> void:
 	if not Expedition.active or not Expedition.node_pending or Expedition.current_kind not in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST, Expedition.Kind.WISH]:
-		get_tree().change_scene_to_file.bind(MAP).call_deferred()
+		TideTransition.change_scene.bind(MAP).call_deferred()
 		return
 	if Expedition.current_kind == Expedition.Kind.SHOP:
 		event = StoryEventDefinition.new()
@@ -164,7 +164,7 @@ func _refresh_choices() -> void:
 		return
 	if not Expedition.node_pending:
 		narrative.text = Expedition.report
-		_button("继续旅途", func(): get_tree().change_scene_to_file(MAP))
+		_button("继续旅途", func(): TideTransition.change_scene(MAP))
 		return
 	event = Expedition.current_story_event()
 	choices.position.y = 82 + (3 - event.choices.size()) * (CHOICE_SIZE.y + 10)
@@ -256,12 +256,29 @@ func _refresh_shop() -> void:
 		var item: Dictionary = Expedition.ITEMS[id]
 		var price := Expedition.shop_price(id)
 		var blocked := not Expedition.can_receive_relic(id)
-		var button := _button("%s · %d金币\n%s" % [item["name"], price, item["effect"]], _shop_buy.bind(id), blocked or Expedition.gold < price)
-		button.custom_minimum_size = Vector2(450, 450.0 * 177.0 / 735.0)
-		button.add_theme_font_size_override("font_size", 15)
-		button.icon = UI.relic_icon(id)
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", 36)
+		var button := _button("", _shop_buy.bind(id), blocked or Expedition.gold < price)
+		button.custom_minimum_size = Vector2(450,108)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		var icon := TextureRect.new()
+		icon.texture = UI.relic_icon(id)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.position = Vector2(34,36)
+		icon.size = Vector2(32,32)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(icon)
+		var heading := UI.label("%s · %d金币" % [item.name,price],17,Color("#452b17"))
+		heading.position = Vector2(78,15)
+		heading.size = Vector2(330,25)
+		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(heading)
+		var description := UI.label(item.effect,14,Color("#452b17"))
+		description.position = Vector2(78,43)
+		description.size = Vector2(330,52)
+		description.max_lines_visible = 3
+		description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		description.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(description)
 		button.tooltip_text = "已持有该唯一遗物" if blocked else ("金币不足" if Expedition.gold < price else item["effect"])
 	var leave := _button("收好行囊，继续前进", _shop_leave)
 	leave.custom_minimum_size = Vector2(450, 450.0 * 177.0 / 735.0)
@@ -271,13 +288,13 @@ func _shop_buy(id: String) -> void:
 
 func _shop_leave() -> void:
 	Expedition.complete_shop()
-	get_tree().change_scene_to_file(MAP)
+	TideTransition.change_scene(MAP)
 
 func _refresh_rest() -> void:
 	choices.position = Vector2(680,82)
 	narrative.text = event.story if Expedition.node_pending else Expedition.report
 	if not Expedition.node_pending:
-		_button("继续旅途",func(): get_tree().change_scene_to_file(MAP))
+		_button("继续旅途",func(): TideTransition.change_scene(MAP))
 		return
 	if Expedition.rest_entry_healed > 0:
 		narrative.text += "\n营火药囊已恢复%d点生命。" % roundi(Expedition.rest_entry_healed)
@@ -297,7 +314,7 @@ func _refresh_treasure() -> void:
 	choices.position = Vector2(680,82)
 	narrative.text = event.story if Expedition.node_pending else Expedition.report
 	if not Expedition.node_pending:
-		_button("继续旅途",func(): get_tree().change_scene_to_file(MAP))
+		_button("继续旅途",func(): TideTransition.change_scene(MAP))
 		return
 	for index in Expedition.offers.size():
 		var id: String = Expedition.offers[index]

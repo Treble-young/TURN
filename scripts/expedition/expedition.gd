@@ -9,13 +9,13 @@ var experience_remainder: float = 0.0
 
 enum Kind { BATTLE, ELITE, BOSS, SHOP, REST, ENCOUNTER, WISH }
 
-const FLOOR_COUNT := 5
+const FLOOR_COUNT := 3
 const LANE_COUNT := 3
 const STAGE_COUNT := 7
 const EMPTY_NODE := -1
 const CROSSINGS_PER_FLOOR := 7
 const LATERAL_CROSSING_COST := 5
-const STARTING_GOLD := 15
+const STARTING_GOLD := 6
 const BASE_HEALTH := 100.0
 const BASE_DAMAGE := 18.0
 const BASE_SPEED := 240.0
@@ -179,7 +179,6 @@ func _generate_floor() -> Array:
 		var rows: Array = [first]
 		for index in range(0,15,3): rows.append(pool.slice(index,index+3))
 		rows.append([Kind.BOSS])
-		if not rows[5].has(EMPTY_NODE): continue
 		var gaps: Array[int] = []
 		var services := {}
 		var events := {}

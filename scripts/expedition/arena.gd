@@ -34,7 +34,7 @@ var follow_camera: BattleFollowCamera
 
 func _ready() -> void:
 	if not Expedition.active or not Expedition.node_pending or not Expedition.is_battle(Expedition.current_kind):
-		get_tree().change_scene_to_file.bind(MAP).call_deferred()
+		TideTransition.change_scene.bind(MAP).call_deferred()
 		return
 	MusicManager.set_context(&"combat")
 	y_sort_enabled = true
@@ -61,17 +61,23 @@ func _ready() -> void:
 		get_tree().remove_meta("battle_map_override")
 	if map_scene == null:
 		push_error("当前节点未分配有效关卡。")
-		get_tree().change_scene_to_file.bind(MAP).call_deferred()
+		TideTransition.change_scene.bind(MAP).call_deferred()
 		return
 	battle_map = map_scene.instantiate() as EditableBattleMap
 	add_child(battle_map)
 	active_field = battle_map.arena_bounds
 	player.global_position = battle_map.get_node("PlayerStart").global_position
-	player.global_position = player.global_position.clamp(active_field.position + Vector2(16, 32), active_field.end - Vector2(16, 12))
+	player.global_position = battle_map.to_global(battle_map.constrain_point(battle_map.to_local(player.global_position),16))
 	follow_camera = BattleFollowCamera.new()
 	follow_camera.name = "FollowCamera"
 	add_child(follow_camera)
-	follow_camera.configure(player, active_field, battle_map.camera_zoom, battle_map.camera_follow_speed, battle_map.camera_edge_margin)
+	if battle_map._background_texture != null:
+		follow_camera.strict_world_bounds = true
+		var image_rect: Rect2 = battle_map.image_bounds()
+		image_rect.position = battle_map.to_global(image_rect.position)
+		follow_camera.configure(player,image_rect,battle_map.camera_zoom,battle_map.camera_follow_speed,Vector2.ZERO)
+	else:
+		follow_camera.configure(player, active_field, battle_map.camera_zoom, battle_map.camera_follow_speed, battle_map.camera_edge_margin)
 	var wave_count := battle_map.configured_wave_count(Expedition.current_kind)
 	waves = []
 	for number in range(wave_count):
@@ -98,7 +104,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(progress) or finished or player.is_dead or player.is_transforming:
 		return
-	player.position = player.position.clamp(active_field.position + Vector2(16, 32), active_field.end - Vector2(16, 12))
+	player.global_position = battle_map.to_global(battle_map.constrain_point(battle_map.to_local(player.global_position),16))
 	if collecting:
 		var orbs := get_tree().get_nodes_in_group("experience_pickups")
 		for node in orbs:
@@ -181,14 +187,10 @@ func _replenish_shield(_form: int) -> void:
 func _victory() -> void:
 	finished = true
 	Expedition.experience_remainder = player.experience_remainder
-	var result := Expedition.win_battle(player.health, progress, true)
-	var message := "%s\n拾取 %d 经验 · 等级 %d" % [result, progress.total_experience - initial_experience, progress.level]
+	Expedition.win_battle(player.health, progress, true)
 	player.lock_combat()
 	player.set_shield(0)
-	MusicManager.set_context(&"non_combat")
-	var rewards := preload("res://scripts/ui/battle_rewards.gd").new()
-	rewards.experience_gained = progress.total_experience - initial_experience
-	add_child(rewards)
+	TideTransition.change_scene("res://scenes/expedition/battle_rewards.tscn")
 
 func _defeat() -> void:
 	finished = true
@@ -252,6 +254,6 @@ func _result(title: String, message: String, action: String) -> void:
 	button.custom_minimum_size.y = 44
 	button.add_theme_font_override("font", font)
 	button.add_theme_font_size_override("font_size", 18)
-	button.pressed.connect(func(): get_tree().change_scene_to_file(MAP))
+	button.pressed.connect(func(): TideTransition.change_scene(MAP))
 	contents.add_child(button)
 	button.grab_focus()

@@ -1,45 +1,75 @@
-[gd_scene load_steps=4 format=3]
-[ext_resource type="Script" path="res://scripts/maps/battle_map.gd" id="1"]
-[ext_resource type="TileSet" path="res://assets/maps/shared_tileset.tres" id="2"]
-[ext_resource type="Script" path="res://scripts/maps/enemy_spawn.gd" id="3"]
-[node name="BattleMap" type="Node2D"]
+[gd_scene format=3 uid="uid://mqwpd18pvrmm"]
+
+[ext_resource type="Script" uid="uid://1lw4m7dlickn" path="res://scripts/maps/battle_map.gd" id="1"]
+[ext_resource type="TileSet" uid="uid://u4x06cr2msvf" path="res://assets/maps/shared_tileset.tres" id="2"]
+[ext_resource type="Script" uid="uid://dp6i5j1x0hbjn" path="res://scripts/maps/enemy_spawn.gd" id="3"]
+
+[node name="BattleMap" type="Node2D" unique_id=250727638]
 y_sort_enabled = true
 script = ExtResource("1")
-test_battle_type = 0
+background_style = 7
 
-[node name="Ground" type="TileMapLayer" parent="."]
+[node name="Ground" type="TileMapLayer" parent="." unique_id=858574715]
 z_index = -10
 tile_set = ExtResource("2")
-[node name="Decorations" type="TileMapLayer" parent="."]
+
+[node name="Decorations" type="TileMapLayer" parent="." unique_id=426611188]
 z_index = -9
 tile_set = ExtResource("2")
-[node name="Transitions" type="TileMapLayer" parent="."]
+
+[node name="Transitions" type="TileMapLayer" parent="." unique_id=41827632]
 z_index = -8
 tile_set = ExtResource("2")
-[node name="Props" type="Node2D" parent="."]
-y_sort_enabled = true
-[node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(576, 385)
-[node name="EnemySpawns" type="Node2D" parent="."]
 
-[node name="Spawn1" type="Marker2D" parent="EnemySpawns"]
+[node name="Props" type="Node2D" parent="." unique_id=583655086]
+y_sort_enabled = true
+
+[node name="PlayerStart" type="Marker2D" parent="." unique_id=1104104106]
+position = Vector2(572, 368)
+
+[node name="EnemySpawns" type="Node2D" parent="." unique_id=1630865638]
+
+[node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=1416477610]
 position = Vector2(230, 216)
 script = ExtResource("3")
-enemy_kind = "goblin"
+enemy_kind = "shaman"
+
+[node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=1297744057]
+position = Vector2(893, 223)
+script = ExtResource("3")
+enemy_kind = "shaman"
+
+[node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=345508813]
+position = Vector2(898, 524)
+script = ExtResource("3")
+enemy_kind = "shaman"
+
+[node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1546923176]
+position = Vector2(238, 512)
+script = ExtResource("3")
+enemy_kind = "shaman"
+
+[node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1698986228]
+position = Vector2(579, 563)
+script = ExtResource("3")
+enemy_kind = "shaman"
+
+[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=2093760718]
+position = Vector2(572, 158)
+script = ExtResource("3")
+enemy_kind = "shaman"
+encounter_variant = 2
+
+[node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=2130003558]
+position = Vector2(779, 370)
+script = ExtResource("3")
+enemy_kind = "skeleton"
 count = 2
-wave = 1
+encounter_variant = 2
 
-[node name="Spawn2" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(850, 480)
+[node name="Spawn8" type="Marker2D" parent="EnemySpawns" unique_id=1018686927]
+position = Vector2(386, 370)
 script = ExtResource("3")
-enemy_kind = "slime_medium"
-count = 1
-wave = 1
-
-[node name="HardReinforcement" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(600, 220)
-script = ExtResource("3")
-enemy_kind = "slime_large"
-count = 1
-wave = 2
+enemy_kind = "skeleton"
+count = 2
 encounter_variant = 2

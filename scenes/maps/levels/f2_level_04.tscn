@@ -7,6 +7,7 @@
 [node name="BattleMap" type="Node2D" unique_id=1193226851]
 y_sort_enabled = true
 script = ExtResource("1")
+background_style = 6
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=306943529]
 z_index = -10
@@ -31,22 +32,22 @@ position = Vector2(583, 359)
 [node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=336558753]
 position = Vector2(230, 216)
 script = ExtResource("3")
-enemy_kind = "beetle"
+enemy_kind = "succubus"
 
 [node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=1736739162]
 position = Vector2(240, 524)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "succubus"
 
 [node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1939647847]
 position = Vector2(938, 528)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "succubus"
 
 [node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1339648527]
 position = Vector2(927, 207)
 script = ExtResource("3")
-enemy_kind = "beetle"
+enemy_kind = "succubus"
 
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1152134434]
 position = Vector2(581, 162)

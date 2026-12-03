@@ -28,12 +28,15 @@ func _open() -> void:
 		stage.position = (viewport_size-Vector2(1152,648)*ratio)/2
 	panel.resized.connect(layout)
 	layout.call()
+	var header := preload("res://scripts/ui/expedition_header.gd").new()
+	header.show_upgrade_history = true
+	panel.add_child(header)
 	stage.theme = preload("res://scripts/ui/parchment_theme.gd").make()
 	var title := Label.new()
 	title.text = "选择强化 · 剩余 %d 次" % Expedition.pending_upgrades
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size",28)
-	title.position = Vector2(76,45)
+	title.position = Vector2(76,78)
 	title.size = Vector2(1000,45)
 	title.add_theme_color_override("font_color",Color("#f4deb0"))
 	stage.add_child(title)
@@ -48,8 +51,8 @@ func _open() -> void:
 		for state in ["normal","hover","pressed","focus"]:
 			var style := StyleBoxTexture.new()
 			style.texture = preload("res://assets/ui/parchment/reward_card.png")
-			style.modulate_color = Color("#fff0cb") if state in ["hover","focus"] else Color("#d9bd93") if state == "pressed" else Color.WHITE
-			button.add_theme_stylebox_override(state,style)
+			style.modulate_color = Color("#fff0cb") if state == "hover" else Color("#d9bd93") if state == "pressed" else Color.WHITE
+			button.add_theme_stylebox_override(state,StyleBoxEmpty.new() if state == "focus" else style)
 		var text := Label.new()
 		text.position = Vector2(28,44)
 		text.size = Vector2(257,310)
@@ -71,7 +74,7 @@ func _open() -> void:
 	cards.get_child(0).grab_focus()
 func _choose(id: String) -> void:
 	if not choosing or not Expedition.choose_upgrade(id): return
-	get_parent().player.refresh_skills()
+	if get_parent().get("player") != null: get_parent().player.refresh_skills()
 	remove_child(panel)
 	panel.queue_free()
 	choosing = false
