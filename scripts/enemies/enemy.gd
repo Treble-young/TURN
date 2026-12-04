@@ -178,8 +178,6 @@ func _build_health_bar() -> void:
 	health_bar.update_health(health, stats.max_health)
 
 func _show_damage_number(amount: float, shadow_damage: bool = false) -> void:
-	if get_parent().is_in_group("hide_enemy_damage_numbers"):
-		return
 	var number := DAMAGE_NUMBER.new()
 	number.amount = amount
 	number.ink = Color("#c18aff") if shadow_damage else Color("#ffe069")
