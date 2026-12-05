@@ -1,0 +1,110 @@
+[gd_resource type="SpriteFrames" load_steps=14 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/barbarian_twins/shaman_sheet.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="pose_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 365, 365)
+margin = Rect2(140, 63, 355, 105)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_1"]
+atlas = ExtResource("1")
+region = Rect2(365, 0, 356, 365)
+margin = Rect2(139, 63, 364, 105)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_2"]
+atlas = ExtResource("1")
+region = Rect2(721, 0, 364, 365)
+margin = Rect2(140, 63, 356, 105)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_3"]
+atlas = ExtResource("1")
+region = Rect2(1085, 0, 363, 365)
+margin = Rect2(146, 63, 357, 105)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_4"]
+atlas = ExtResource("1")
+region = Rect2(0, 372, 359, 334)
+margin = Rect2(148, 91, 361, 136)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_5"]
+atlas = ExtResource("1")
+region = Rect2(359, 372, 365, 334)
+margin = Rect2(136, 91, 355, 136)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_6"]
+atlas = ExtResource("1")
+region = Rect2(724, 372, 365, 334)
+margin = Rect2(156, 91, 355, 136)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_7"]
+atlas = ExtResource("1")
+region = Rect2(1089, 372, 359, 334)
+margin = Rect2(159, 91, 361, 136)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_8"]
+atlas = ExtResource("1")
+region = Rect2(0, 713, 355, 373)
+margin = Rect2(144, 56, 365, 97)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_9"]
+atlas = ExtResource("1")
+region = Rect2(355, 713, 339, 373)
+margin = Rect2(128, 56, 381, 97)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_10"]
+atlas = ExtResource("1")
+region = Rect2(694, 713, 396, 373)
+margin = Rect2(113, 56, 324, 97)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_11"]
+atlas = ExtResource("1")
+region = Rect2(1090, 713, 358, 373)
+margin = Rect2(147, 56, 362, 97)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("pose_0")},
+{"duration": 1.0, "texture": SubResource("pose_1")},
+{"duration": 1.0, "texture": SubResource("pose_2")},
+{"duration": 1.0, "texture": SubResource("pose_3")}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("pose_4")},
+{"duration": 1.0, "texture": SubResource("pose_5")},
+{"duration": 1.0, "texture": SubResource("pose_6")},
+{"duration": 1.0, "texture": SubResource("pose_7")}],
+"loop": true,
+"name": &"move",
+"speed": 9.0
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("pose_8")},
+{"duration": 1.0, "texture": SubResource("pose_9")},
+{"duration": 1.0, "texture": SubResource("pose_10")},
+{"duration": 1.0, "texture": SubResource("pose_11")}],
+"loop": false,
+"name": &"attack",
+"speed": 6.0
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("pose_3")}],
+"loop": false,
+"name": &"die",
+"speed": 2.5
+}]

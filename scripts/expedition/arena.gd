@@ -6,6 +6,7 @@ const SUCCUBUS := preload("res://scripts/enemies/succubus.gd")
 const GOLD_THIEF := preload("res://scripts/enemies/gold_thief.gd")
 const SPIDER_MATRIARCH := preload("res://scripts/enemies/spider_matriarch.gd")
 const SPIDER_EGG := preload("res://scripts/enemies/spider_egg.gd")
+const BARBARIAN_TWIN := preload("res://scripts/enemies/barbarian_twin.gd")
 const BATTLE_HUD := preload("res://scripts/ui/battle_hud.gd")
 const MAP := "res://scenes/expedition/route_map.tscn"
 const FIELD := Rect2(40, 107, 1072, 498)
@@ -127,14 +128,21 @@ func _process(delta: float) -> void:
 func _spawn_next_wave() -> void:
 	intermission = -1.0
 	wave_index += 1
+	var twins: Array[BARBARIAN_TWIN] = []
 	for marker in battle_map.spawn_markers(Expedition.current_kind):
 		if marker.wave != wave_index + 1:
 			continue
 		for spot in marker.spawn_positions():
-			_spawn(marker.enemy_kind, spot)
+			var enemy := _spawn(marker.enemy_kind, spot)
+			if enemy is BARBARIAN_TWIN:
+				twins.append(enemy)
+	if twins.size() == 2:
+		twins[0].partner = twins[1]
+		twins[1].partner = twins[0]
 
-func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> void:
+func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> EclipseEnemy:
 	var is_boss := kind == "boss"
+	var is_twin := kind in ["barbarian_berserker", "barbarian_shaman"]
 	var enemy := ENEMY_SCENE.instantiate() as EclipseEnemy
 	if kind == "spider_matriarch":
 		enemy.set_script(SPIDER_MATRIARCH)
@@ -148,6 +156,9 @@ func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> void:
 	elif kind == "gold_thief":
 		enemy.set_script(GOLD_THIEF)
 		enemy.connect("caught", _award_thief_bounty)
+	elif is_twin:
+		enemy.set_script(BARBARIAN_TWIN)
+		enemy.set("ranged_twin", kind == "barbarian_shaman")
 	var stats := ENCOUNTER.stats_for(kind).duplicate() as EnemyStats
 	var floor_scale := 1.0 + 0.13 * (Expedition.floor_number - 1)
 	var hard := Expedition.current_kind == Expedition.Kind.ELITE
@@ -163,10 +174,11 @@ func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> void:
 		stats.body_radius += 7.0
 		stats.experience_reward = 40 + Expedition.floor_number * 4
 		enemy.modulate = Color("#ffd6bd")
-	enemy.is_boss = is_boss or kind == "spider_matriarch"
+	enemy.is_boss = is_boss or is_twin or kind == "spider_matriarch"
 	enemy.stats = stats
 	enemy.position = spot
 	add_child(enemy)
+	return enemy
 
 func _award_thief_bounty(amount: int) -> void:
 	Expedition.gold += amount

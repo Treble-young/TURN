@@ -16,3 +16,5 @@ extends Resource
 @export var slime_large: EnemyStats
 @export var succubus: EnemyStats
 @export var gold_thief: EnemyStats
+@export var barbarian_berserker: EnemyStats
+@export var barbarian_shaman: EnemyStats

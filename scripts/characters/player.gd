@@ -57,6 +57,7 @@ var _hurt_timer: float = 0.0
 var _attack_hit: bool = false
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var experience_progress: ExperienceProgress = $ExperienceProgress
+@onready var _light_charge_bar: ProgressBar = $LightChargeBar
 var is_attacking: bool = false
 var facing_direction: Vector2 = Vector2.LEFT
 @export_range(1, 99) var shadow_target_limit: int = 3
@@ -142,10 +143,11 @@ func _physics_process(_delta: float) -> void:
 		_turn_charge(Input.get_axis("move_left","move_right"))
 		if not _charge_release_requested:
 			charge_time = minf(charge_time + _delta, max_charge_time)
+			_light_charge_bar.value = _light_charge_ratio()
+			if charge_time >= max_charge_time or not Input.is_action_pressed("attack"):
+				release_light_charge()
 		if _form_label != null:
-			_form_label.text += "  CHARGE %d%%" % roundi(charge_time / maxf(0.01, max_charge_time) * 100)
-		if not Input.is_action_pressed("attack"):
-			release_light_charge()
+			_form_label.text += "  CHARGE %d%%" % roundi(_light_charge_ratio() * 100)
 	if _form_label != null and vulnerability_remaining > 0.0:
 		_form_label.text += "\n易伤 %.1fs" % vulnerability_remaining
 	if current_form == Form.LIGHT and Input.is_action_just_pressed("attack"):
@@ -174,6 +176,8 @@ func attack() -> void:
 			is_charging = true
 			charge_time = 0.0
 			_charge_release_requested = false
+			_light_charge_bar.value = 0.0
+			_light_charge_bar.show()
 			velocity = Vector2.ZERO
 			_start_attack_stage()
 		return
@@ -200,8 +204,7 @@ func _advance_form(delta: float) -> void:
 		_begin_transformation()
 
 func _begin_transformation() -> void:
-	is_charging = false
-	_charge_release_requested = false
+	_cancel_light_charge()
 	is_transforming = true
 	is_attacking = false
 	combo_stage = 0
@@ -304,6 +307,7 @@ func _on_animation_finished() -> void:
 			return
 		_combo_grace = combo_grace_duration if current_form == Form.SHADOW and combo_stage < 3 else 0.0
 		is_attacking = false
+		_light_charge_bar.hide()
 		_play_animation(&"run" if velocity.length_squared() > 0.01 else &"idle")
 		attack_finished.emit()
 
@@ -373,7 +377,7 @@ func take_damage(amount: float, ranged: bool = false, slow_duration: float = 0.0
 	if health <= 0:
 		_cut_web(web_health)
 		is_dead = true
-		is_charging = false
+		_cancel_light_charge()
 		_combo_queued = false
 		_combo_grace = 0.0
 		is_attacking = false
@@ -398,11 +402,21 @@ func release_light_charge() -> void:
 
 func _release_light_swing() -> void:
 	is_charging = false
-	_light_shot_damage = form_attack_damage(false) * lerpf(1.0, max_charge_multiplier, clampf(charge_time / maxf(0.01, max_charge_time), 0.0, 1.0))
+	if charge_time < max_charge_time:
+		_light_charge_bar.hide()
+	_light_shot_damage = form_attack_damage(false) * lerpf(1.0, max_charge_multiplier, _light_charge_ratio())
 	_light_shot_damage *= 1.0 + 0.1 * Expedition.skill("light_damage")
 	if charge_time >= max_charge_time - 0.001: _light_shot_damage *= 1.0 + 0.25 * Expedition.skill("full_charge")
 	sprite.play()
 	sprite.set_frame_and_progress(6, 0.0)
+
+func _cancel_light_charge() -> void:
+	is_charging = false
+	_charge_release_requested = false
+	_light_charge_bar.hide()
+
+func _light_charge_ratio() -> float:
+	return clampf(charge_time / max_charge_time, 0.0, 1.0) if max_charge_time > 0.0 else 1.0
 
 func _spawn_light_blade() -> void:
 	var blade := LightBlade.new()
@@ -413,7 +427,7 @@ func _spawn_light_blade() -> void:
 	blade.slow_fraction = 0.1 * Expedition.skill("slow")
 	blade.remaining_distance = maxf(1.0, light_blade_range)
 	blade.hits_left = (3 if enhanced_light_blade else 1) + maxi(0, light_blade_extra_hits)
-	blade.size_multiplier = lerpf(1.0, max_charge_size_multiplier, clampf(charge_time / maxf(0.01, max_charge_time), 0.0, 1.0)) * (1.0 + 0.15 * Expedition.skill("size"))
+	blade.size_multiplier = lerpf(1.0, max_charge_size_multiplier, _light_charge_ratio()) * (1.0 + 0.15 * Expedition.skill("size"))
 	blade.direction = light_blade_aim_direction()
 	get_parent().add_child(blade)
 	blade.global_position = global_position + Vector2(0, -35)
@@ -443,7 +457,7 @@ func unlock_light_blade() -> void:
 func lock_combat() -> void:
 	combat_locked = true
 	_cut_web(web_health)
-	is_charging = false
+	_cancel_light_charge()
 	is_attacking = false
 	_combo_queued = false
 	_combo_grace = 0.0

@@ -23,37 +23,12 @@ y_sort_enabled = true
 position = Vector2(576, 385)
 [node name="EnemySpawns" type="Node2D" parent="."]
 
-[node name="Spawn1" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(230, 216)
+[node name="Berserker" type="Marker2D" parent="EnemySpawns"]
+position = Vector2(360, 300)
 script = ExtResource("3")
-enemy_kind = "goblin"
-count = 2
-wave = 1
+enemy_kind = "barbarian_berserker"
 
-[node name="Spawn2" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(850, 350)
+[node name="Shaman" type="Marker2D" parent="EnemySpawns"]
+position = Vector2(800, 290)
 script = ExtResource("3")
-enemy_kind = "boss"
-count = 1
-wave = 2
-
-[node name="Spawn3" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(250, 480)
-script = ExtResource("3")
-enemy_kind = "slime_medium"
-count = 1
-wave = 1
-
-[node name="Spawn4" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(230, 480)
-script = ExtResource("3")
-enemy_kind = "goblin"
-count = 1
-wave = 2
-
-[node name="Spawn5" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(600, 220)
-script = ExtResource("3")
-enemy_kind = "slime_medium"
-count = 1
-wave = 2
+enemy_kind = "barbarian_shaman"
