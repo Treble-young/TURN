@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1"]
+[resource]
+script = ExtResource("1")
+display_name = "魔王"
+max_health = 4096.0
+damage = 10.0
+experience_reward = 0
+move_speed = 75.0
+attack_range = 500.0
+attack_interval = 2.0
+visual_scale = 0.6
+body_radius = 32.0
+frame_origin = Vector2(-256,-469)
+frames_path = "res://assets/enemies/demon_king/frames.tres"
+hurt_radii = Vector2(72,94)
+hurt_offset = Vector2(0,-94)

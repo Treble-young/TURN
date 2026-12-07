@@ -2,7 +2,7 @@ extends EclipseEnemy
 
 signal caught(amount: int)
 
-const GOLD_BOUNTY := 4
+const GOLD_BOUNTY := 2
 const HITS_AT_BASE_DAMAGE := 2.25
 var travel_direction := Vector2.RIGHT
 

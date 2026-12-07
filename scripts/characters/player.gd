@@ -30,7 +30,7 @@ var _form_label: Label
 @export var move_speed: float = 240.0
 @export var max_health: float = 100.0
 @export var attack_damage: float = 18.0
-@export var light_base_damage_bonus: float = 10.0
+@export var light_base_damage_bonus: float = 4.0
 @export var attack_range: float = 105.0
 @export var hurt_invulnerability: float = 0.6
 @export var max_charge_time: float = 1.5
@@ -65,6 +65,8 @@ var facing_right: bool = false
 
 func _ready() -> void:
 	health = max_health
+	Expedition.recalculate_light_shadow()
+	current_form = Form.SHADOW if Expedition.light_shadow_value <= 0 else Form.LIGHT
 	_reset_form_timer()
 	if show_form_debug:
 		var hud := CanvasLayer.new()
@@ -78,11 +80,14 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.frame_changed.connect(_on_attack_frame)
 	_play_animation(&"idle")
+	add_child(preload("res://scripts/ui/status_markers.gd").new())
 
 var opening_ready := false
 var shadow_kills := 0
 
 var slow_remaining := 0.0
+var boss_slow_remaining := 0.0
+var boss_stun_remaining := 0.0
 var vulnerability_remaining := 0.0
 var web_health := 0.0
 var web_sprite: Sprite2D
@@ -114,6 +119,11 @@ func apply_slow(duration: float = 3.0) -> void:
 	if not is_dead: slow_remaining += duration
 
 func _physics_process(_delta: float) -> void:
+	boss_slow_remaining = maxf(0,boss_slow_remaining-_delta)
+	boss_stun_remaining = maxf(0,boss_stun_remaining-_delta)
+	if boss_stun_remaining > 0:
+		velocity = Vector2.ZERO
+		return
 	slow_remaining = maxf(0, slow_remaining - _delta)
 	vulnerability_remaining = maxf(0.0, vulnerability_remaining - _delta)
 	if is_dead or combat_locked:
@@ -155,7 +165,7 @@ func _physics_process(_delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if web_health > 0.0:
 		direction = Vector2.ZERO
-	velocity = Vector2.ZERO if is_charging else direction * move_speed * (1.0 + 0.1 * Expedition.skill("light_speed" if current_form == Form.LIGHT else "shadow_speed")) * (0.75 if slow_remaining > 0 else 1.0)
+	velocity = Vector2.ZERO if is_charging else direction * move_speed * (1.0 + 0.1 * Expedition.skill("light_speed" if current_form == Form.LIGHT else "shadow_speed")) * (0.5 if boss_slow_remaining > 0 else 0.75 if slow_remaining > 0 else 1.0)
 	move_and_slide()
 	if not is_attacking:
 		if not direction.is_zero_approx():
@@ -364,7 +374,14 @@ func take_damage(amount: float, ranged: bool = false, slow_duration: float = 0.0
 	var absorbed := minf(amount, shield)
 	if absorbed > 0.0:
 		set_shield(shield - absorbed)
+	var lost := minf(health,amount-absorbed)
 	health = maxf(0.0, health - (amount - absorbed))
+	if lost>0:
+		var number := preload("res://scripts/ui/damage_number.gd").new()
+		number.amount = lost
+		number.ink = Color("#ff4545")
+		number.position = position+Vector2(0,-140)
+		get_parent().add_child(number)
 	if amount > absorbed and slow_duration > 0: apply_slow(slow_duration)
 	# 首发心形正常结算，后续命中只刷新时长，伤害倍率不叠加。
 	if vulnerability_duration > 0.0:

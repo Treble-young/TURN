@@ -1,9 +1,12 @@
 [gd_resource type="Resource" format=3 uid="uid://cxxeyf2qfelsa"]
 
-[ext_resource type="Resource" path="res://assets/enemies/beetle.tres" id="beetle"]
+[ext_resource type="Resource" uid="uid://dv6cnp4vhfbq" path="res://assets/enemies/barbarian_twins/shaman.tres" id="barbarian_shaman"]
+[ext_resource type="Resource" uid="uid://b2tb0fim0o41m" path="res://assets/enemies/beetle.tres" id="beetle"]
+[ext_resource type="Resource" uid="uid://c0mnr5xcw8b15" path="res://assets/enemies/barbarian_twins/berserker.tres" id="berserker"]
+[ext_resource type="Resource" path="res://assets/enemies/demon_king.tres" id="demon_king"]
 [ext_resource type="Resource" uid="uid://b4qfvqrafesvq" path="res://assets/enemies/goblin.tres" id="goblin"]
 [ext_resource type="Resource" uid="uid://cuxhsb2uv4fej" path="res://assets/enemies/goblin_stone_thrower.tres" id="goblin_stone_thrower"]
-[ext_resource type="Resource" path="res://assets/enemies/gold_thief.tres" id="gold_thief"]
+[ext_resource type="Resource" uid="uid://74cenlvbxypj" path="res://assets/enemies/gold_thief.tres" id="gold_thief"]
 [ext_resource type="Resource" path="res://assets/enemies/golem.tres" id="golem"]
 [ext_resource type="Resource" uid="uid://dnn0i823eesoo" path="res://assets/enemies/necromancer.tres" id="necromancer"]
 [ext_resource type="Script" uid="uid://bfibqbfsyvno5" path="res://scripts/enemies/enemy_catalog.gd" id="script"]
@@ -17,8 +20,6 @@
 [ext_resource type="Resource" uid="uid://bwebtcf4nquxe" path="res://assets/enemies/spider_matriarch.tres" id="spider_matriarch"]
 [ext_resource type="Resource" uid="uid://c273hl7mukcev" path="res://assets/enemies/succubus.tres" id="succubus"]
 [ext_resource type="Resource" path="res://assets/enemies/yeti.tres" id="yeti"]
-[ext_resource type="Resource" path="res://assets/enemies/barbarian_twins/berserker.tres" id="berserker"]
-[ext_resource type="Resource" path="res://assets/enemies/barbarian_twins/shaman.tres" id="barbarian_shaman"]
 
 [resource]
 script = ExtResource("script")
@@ -40,3 +41,4 @@ succubus = ExtResource("succubus")
 gold_thief = ExtResource("gold_thief")
 barbarian_berserker = ExtResource("berserker")
 barbarian_shaman = ExtResource("barbarian_shaman")
+demon_king = ExtResource("demon_king")

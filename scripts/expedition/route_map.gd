@@ -46,6 +46,7 @@ func _ready() -> void:
 		var scene := ARENA if Expedition.is_battle(Expedition.current_kind) else VISIT
 		get_tree().change_scene_to_file.bind(scene).call_deferred()
 		return
+	Expedition.save_checkpoint()
 	theme = UI.make_theme()
 	_build_header()
 	_build_canvas()
@@ -488,10 +489,6 @@ func _preview_node() -> void:
 		travel_controls.add_child(UI.action(action, _confirm_node))
 
 func _preview_battle(kind: int) -> void:
-	var library = load("res://assets/maps/map_library.tres")
-	var level = library.definition_for(Expedition.floor_number, selected.x, selected.y)
-	if level != null:
-		details.add_child(UI.label(level.display_name, 20, UI.GOLD))
 	var waves := ENCOUNTER.waves_for(kind, Expedition.floor_number, selected.x, selected.y)
 	var rows := PackedStringArray()
 	for index in waves.size():
@@ -503,23 +500,7 @@ func _preview_battle(kind: int) -> void:
 		details.add_child(UI.label("分裂增援：%s" % splits, 15, UI.SOFT))
 	if kind == Expedition.Kind.BOSS and Expedition.floor_number == 1:
 		details.add_child(UI.label("赤腹母蛛在 75%、50%、25% 生命时吐丝并召来小蜘蛛。倒地后散出的虫卵会孵化。", 15, UI.SOFT))
-	details.add_child(UI.label("战斗地图", 16, UI.GOLD))
-	var frame := PanelContainer.new()
-	frame.custom_minimum_size.y = 82
-	frame.add_theme_stylebox_override("panel", UI.box(UI.BACKGROUND, UI.BORDER, 1))
-	details.add_child(frame)
-	var thumbnail := ENCOUNTER.battlefield_preview(kind, Expedition.floor_number, selected)
-	if thumbnail:
-		var preview := TextureRect.new()
-		preview.texture = thumbnail
-		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		frame.add_child(preview)
-	else:
-		var placeholder := UI.label("地图预览待更新", 15, UI.SOFT)
-		placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		placeholder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		frame.add_child(placeholder)
+	# 地图名称与缩略图暂不展示，地图资源和预览接口继续保留。
 
 func _confirm_node() -> void:
 	if TideTransition.busy or not Expedition.enter_node(selected.x, selected.y):

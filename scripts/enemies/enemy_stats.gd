@@ -51,3 +51,8 @@ extends Resource
 @export var death_spider_count: int = 3
 @export var death_egg_count: int = 5
 @export var hatch_time: float = 10.0
+
+@export_group("魔王")
+@export var demon_form_interval: float = 28.0
+@export var demon_barrier_radius: float = 140.0
+@export var demon_turn_radius: float = 140.0
