@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://c0hbydcbghxah"]
+
+[ext_resource type="Script" uid="uid://1lw4m7dlickn" path="res://scripts/maps/battle_map.gd" id="1"]
+[ext_resource type="Script" uid="uid://dp6i5j1x0hbjn" path="res://scripts/maps/enemy_spawn.gd" id="2"]
+[ext_resource type="TileSet" uid="uid://u4x06cr2msvf" path="res://assets/maps/shared_tileset.tres" id="3"]
+
+[node name="BattleMap" type="Node2D" unique_id=1240034592]
+script = ExtResource("1")
+background_style = 8
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1302623523]
+z_index = -10
+enabled = false
+tile_set = ExtResource("3")
+metadata/background_original_enabled = true
+
+[node name="Decorations" type="TileMapLayer" parent="." unique_id=842923098]
+z_index = -9
+enabled = false
+tile_set = ExtResource("3")
+metadata/background_original_enabled = true
+
+[node name="Props" type="Node2D" parent="." unique_id=1668107371]
+visible = false
+metadata/background_original_visible = true
+
+[node name="PlayerStart" type="Marker2D" parent="." unique_id=1387788408]
+position = Vector2(70, 370)
+
+[node name="EnemySpawns" type="Node2D" parent="." unique_id=1684941994]
+
+[node name="EditableSpawn" type="Marker2D" parent="EnemySpawns" unique_id=587401459]
+position = Vector2(349, 371)
+script = ExtResource("2")
+enemy_kind = "yeti"
+
+[node name="EditableSpawn2" type="Marker2D" parent="EnemySpawns" unique_id=1278652743]
+position = Vector2(285, 503)
+script = ExtResource("2")
+enemy_kind = "yeti"
+
+[node name="EditableSpawn3" type="Marker2D" parent="EnemySpawns" unique_id=912265253]
+position = Vector2(160, 611)
+script = ExtResource("2")
+enemy_kind = "yeti"
+
+[node name="EditableSpawn4" type="Marker2D" parent="EnemySpawns" unique_id=1110826081]
+position = Vector2(282, 253)
+script = ExtResource("2")
+enemy_kind = "yeti"
+
+[node name="EditableSpawn5" type="Marker2D" parent="EnemySpawns" unique_id=1087601254]
+position = Vector2(153, 144)
+script = ExtResource("2")
+enemy_kind = "yeti"
+
+[node name="EditableSpawn6" type="Marker2D" parent="EnemySpawns" unique_id=1811745054]
+position = Vector2(-100, 367)
+script = ExtResource("2")
+enemy_kind = "yeti"

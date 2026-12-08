@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="StoryEventDefinition" format=3]
+[ext_resource type="Script" path="res://scripts/events/event_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/events/event_choice.gd" id="2"]
+
+[sub_resource type="Resource" id="Inn"]
+script = ExtResource("2")
+text = "找一间旅馆休息\n花费12金币 · 恢复18点生命值"
+gold_cost = 12
+heal = 18.0
+result_text = "一夜安眠后，你恢复了精神，重新踏上旅程。"
+
+[sub_resource type="Resource" id="Market"]
+script = ExtResource("2")
+text = "去市场上转转\n花费10金币 · 获得一件随机遗物"
+gold_cost = 10
+random_relic = true
+result_text = "你在琳琅满目的摊位间发现了一件值得带走的珍物。"
+
+[sub_resource type="Resource" id="Guild"]
+script = ExtResource("2")
+text = "去公会接取委托\n获得8金币"
+gold_reward = 8
+result_text = "你完成了公会的一份委托，领到8枚金币作为报酬。"
+
+[resource]
+script = ExtResource("1")
+event_id = "peaceful_town"
+title = "祥和城镇"
+background_id = 11
+story = "你途经一座城镇，这里车水马龙，一片祥和。"
+min_floor = 1
+max_floor = 3
+choices = Array[ExtResource("2")]([SubResource("Inn"),SubResource("Market"),SubResource("Guild")])

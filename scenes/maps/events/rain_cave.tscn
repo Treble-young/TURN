@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://b8m4vga53itmk"]
+
+[ext_resource type="Script" uid="uid://1lw4m7dlickn" path="res://scripts/maps/battle_map.gd" id="1"]
+[ext_resource type="Script" uid="uid://dp6i5j1x0hbjn" path="res://scripts/maps/enemy_spawn.gd" id="2"]
+[ext_resource type="TileSet" uid="uid://u4x06cr2msvf" path="res://assets/maps/shared_tileset.tres" id="3"]
+
+[node name="BattleMap" type="Node2D" unique_id=561301334]
+script = ExtResource("1")
+background_style = 6
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1404748614]
+z_index = -10
+enabled = false
+tile_set = ExtResource("3")
+metadata/background_original_enabled = true
+
+[node name="Decorations" type="TileMapLayer" parent="." unique_id=1550267204]
+z_index = -9
+enabled = false
+tile_set = ExtResource("3")
+metadata/background_original_enabled = true
+
+[node name="Props" type="Node2D" parent="." unique_id=1091836629]
+visible = false
+metadata/background_original_visible = true
+
+[node name="PlayerStart" type="Marker2D" parent="." unique_id=1054025343]
+position = Vector2(591, 355)
+
+[node name="EnemySpawns" type="Node2D" parent="." unique_id=595673751]
+
+[node name="EditableSpawn" type="Marker2D" parent="EnemySpawns" unique_id=1622144725]
+position = Vector2(1174, 360)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn2" type="Marker2D" parent="EnemySpawns" unique_id=1918262569]
+position = Vector2(611, 694)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn3" type="Marker2D" parent="EnemySpawns" unique_id=1730049230]
+position = Vector2(-100, 360)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn9" type="Marker2D" parent="EnemySpawns" unique_id=177956498]
+position = Vector2(357, 362)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn10" type="Marker2D" parent="EnemySpawns" unique_id=1148514255]
+position = Vector2(598, 482)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn11" type="Marker2D" parent="EnemySpawns" unique_id=796943132]
+position = Vector2(821, 360)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn12" type="Marker2D" parent="EnemySpawns" unique_id=1904733898]
+position = Vector2(588, 254)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn4" type="Marker2D" parent="EnemySpawns" unique_id=110380335]
+position = Vector2(589, 35)
+script = ExtResource("2")
+enemy_kind = "spiderling"
+
+[node name="EditableSpawn5" type="Marker2D" parent="EnemySpawns" unique_id=1454608754]
+position = Vector2(897, 176)
+script = ExtResource("2")
+enemy_kind = "beetle"
+count = 2
+
+[node name="EditableSpawn6" type="Marker2D" parent="EnemySpawns" unique_id=1903425276]
+position = Vector2(912, 509)
+script = ExtResource("2")
+enemy_kind = "beetle"
+count = 2
+
+[node name="EditableSpawn7" type="Marker2D" parent="EnemySpawns" unique_id=775031938]
+position = Vector2(247, 542)
+script = ExtResource("2")
+enemy_kind = "beetle"
+count = 2
+
+[node name="EditableSpawn8" type="Marker2D" parent="EnemySpawns" unique_id=294026934]
+position = Vector2(239, 172)
+script = ExtResource("2")
+enemy_kind = "beetle"
+count = 2

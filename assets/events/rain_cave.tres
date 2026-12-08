@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StoryEventDefinition" format=3]
+[ext_resource type="Script" path="res://scripts/events/event_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/events/event_choice.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/maps/events/rain_cave.tscn" id="battle"]
+
+[sub_resource type="Resource" id="Explore"]
+script = ExtResource("2")
+text = "一探究竟\n遭遇一场特殊战斗"
+battle_map = ExtResource("battle")
+result_text = "你循着声音走进洞穴深处。"
+
+[sub_resource type="Resource" id="Rest"]
+script = ExtResource("2")
+text = "短暂休息后迅速离开\n恢复8点生命值"
+heal = 8.0
+result_text = "你稍作休息，待雨势减弱便离开了山洞。"
+
+[resource]
+script = ExtResource("1")
+event_id = "rain_cave"
+title = "雨夜山洞"
+background_id = 8
+story = "旅途中突然下起了大雨，你慌忙跑进旁边的山洞避雨，但洞穴深处一直传来悉悉窣窣的声音。"
+min_floor = 1
+max_floor = 2
+choices = Array[ExtResource("2")]([SubResource("Explore"),SubResource("Rest")])

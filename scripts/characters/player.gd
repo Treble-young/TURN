@@ -514,7 +514,7 @@ func form_time_ratio() -> float:
 func form_attack_damage(shadow: bool) -> float:
 	var base := attack_damage if shadow else attack_damage + light_base_damage_bonus
 	if Expedition.relics.has("sun_covenant"):
-		base *= 0.5 if shadow else 2.0
+		base *= 0.75 if shadow else 1.5
 	return base
 
 func consume_opening() -> float:

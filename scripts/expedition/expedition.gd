@@ -37,25 +37,15 @@ const KIND_NAMES := ["常规交锋", "强敌试炼", "宿命对决", "道中行�
 const KIND_DETAILS := [
 	"清除一波敌人。战胜后获得金币，并有机会获得物品。",
 	"迎战两波更强的敌人，获得更多经验和金币。",
-<<<<<<< Updated upstream
-	"击败本层首领，可获得一件本局尚未得到的遗物。",
+	"迎战本层首领，破解其独特机制。普通首领战可获得本局尚未得到的遗物，最终首领战结束后进入旅程战绩。",
 	"用金币购买遗物，获得攻击、生命或金币收益等增益。可以购买多件，也可以直接离开。",
-=======
-<<<<<<< HEAD
-	"迎战本层首领，破解其独特机制。最终首领战结束后进入旅程战绩。",
-	"用金币购买物品，获得攻击、生命、护盾或金币收益等增益。可以购买多件，也可以直接离开。",
-=======
-	"击败本层首领，可获得一件本局尚未得到的遗物。",
-	"用金币购买遗物，获得攻击、生命或金币收益等增益。可以购买多件，也可以直接离开。",
->>>>>>> fbeaf39be52ef25d33eef780f21deaa850b96134
->>>>>>> Stashed changes
 	"在营火旁休息可以恢复生命值。",
 	"邂逅不同的人物并作出选择。事件随层数变化，部分选择可能触发战斗。",
 	"从宝箱领取一件遗物。若有两件，可以献出6点生命与上限全部带走。",
 ]
 # icon 按图集从左到右、从上到下编号。
 const ITEMS := {
-	"sun_covenant": {"icon": 3, "name": "偏光圣契", "effect": "光形态伤害提高 100%，影形态伤害降低 50%。", "price": 0, "event_only": true},
+	"sun_covenant": {"icon": 3, "name": "偏光圣契", "effect": "光形态伤害提高 50%，影形态伤害降低 25%。", "price": 0, "event_only": true},
 	"blood_rose": {"icon_path":"res://assets/ui/relics/blood_rose.png", "name":"染血玫瑰", "effect":"获得时立即恢复所有生命值。", "price":16, "full_heal":true},
 	"blade": {"icon": 4, "name": "磨锋石", "effect": "攻击伤害 +8", "price": 18},
 	"heart": {"icon": 5, "name": "琥珀护符", "effect": "生命上限 +12，并回复 12 生命", "price": 22, "max_health": 12, "heal_on_acquire": 12},
@@ -474,8 +464,10 @@ func study_swordsmanship() -> bool:
 	progress.experience = experience
 	progress.total_experience = total_experience
 	progress.add_experience(18)
+	var health_gain := max_health(progress.level)-max_health(level)
 	pending_upgrades += progress.level - level
 	level = progress.level
+	_heal(health_gain)
 	experience = progress.experience
 	total_experience = progress.total_experience
 	progress.free()
@@ -601,7 +593,7 @@ func can_choose_event(index: int) -> bool:
 	if event == null or index < 0 or index >= event.choices.size(): return false
 	var choice := event.choices[index]
 	if choice.exchange_relic: return not relics.is_empty() and _has_rollable_relic()
-	if choice.random_common_relic and not _has_rollable_relic(true): return false
+	if (choice.random_common_relic or choice.random_relic) and not _has_rollable_relic(choice.random_common_relic): return false
 	return gold >= choice.gold_cost and (choice.health_cost <= 0.0 or health > choice.health_cost) and (choice.relic_id.is_empty() or can_receive_relic(choice.relic_id))
 
 func choose_event(index: int) -> bool:
@@ -609,8 +601,9 @@ func choose_event(index: int) -> bool:
 	var choice := current_story_event().choices[index]
 	if choice.exchange_relic: return false
 	var reward_won := choice.reward_chance >= 1.0 or rng.randf() < choice.reward_chance
-	var prize_id := _roll_item([], true) if reward_won and choice.random_common_relic else ""
-	if reward_won and choice.random_common_relic and not can_receive_relic(prize_id):
+	var random_reward := choice.random_common_relic or choice.random_relic
+	var prize_id := _roll_item([], choice.random_common_relic) if reward_won and random_reward else ""
+	if reward_won and random_reward and not can_receive_relic(prize_id):
 		return false
 	gold -= choice.gold_cost
 	if reward_won: gold += choice.gold_reward

@@ -17,6 +17,8 @@ extends Resource
 ## 概率奖励：先扣除 gold_cost，命中后发放 gold_reward 和配置的随机遗物。
 @export_range(0.0, 1.0) var reward_chance: float = 1.0
 @export var random_common_relic: bool = false
+## 从全部可获得遗物中随机，包含稀有遗物。
+@export var random_relic: bool = false
 @export_multiline var failure_text: String = ""
 ## 失败时保留当前阶段和选项，并显示 failure_text。
 @export var retry_on_failure: bool = false

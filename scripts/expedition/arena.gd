@@ -193,6 +193,7 @@ func _level_up(new_level: int) -> void:
 	Expedition.pending_upgrades += 1
 	var bonus := Expedition.max_health(new_level) - player.max_health
 	player.max_health += bonus
+	player.restore_health(bonus)
 	player.attack_damage = Expedition.damage(new_level) + battle_entry_attack_bonus
 	battle_hud.update_health(player.health, player.max_health)
 

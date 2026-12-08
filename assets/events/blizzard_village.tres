@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="StoryEventDefinition" format=3]
+[ext_resource type="Script" path="res://scripts/events/event_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/events/event_choice.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/maps/events/yeti_village.tscn" id="battle"]
+
+[sub_resource type="Resource" id="Ambush"]
+script = ExtResource("2")
+text = "你中计了，这是雪怪的村庄\n遭遇一场特殊战斗"
+battle_map = ExtResource("battle")
+result_text = "雪怪从屋舍间围了上来，你握紧武器准备迎战。"
+
+[sub_resource type="Resource" id="Village"]
+script = ExtResource("1")
+event_id = "yeti_village_ambush"
+title = "雪中的村落"
+background_id = 7
+story = "你推开村门，风雪中的脚步声忽然从四面八方响起。"
+choices = Array[ExtResource("2")]([SubResource("Ambush")])
+
+[sub_resource type="Resource" id="Shelter"]
+script = ExtResource("2")
+text = "就近前往村庄躲避风雪"
+result_text = ""
+next_event = SubResource("Village")
+
+[sub_resource type="Resource" id="PressOn"]
+script = ExtResource("2")
+text = "冒着风雪向地图上的标记前进\n失去8点生命值"
+health_cost = 8.0
+result_text = "你顶着刺骨的风雪，沿地图上的道路继续前行。"
+
+[resource]
+script = ExtResource("1")
+event_id = "blizzard_village"
+title = "暴风雪中的村庄"
+background_id = 7
+story = "你在旅途中突然遭遇了暴风雪，远处依稀可以看到村落的轮廓，但地图上却没有标注出来这座村庄。"
+min_floor = 2
+max_floor = 3
+choices = Array[ExtResource("2")]([SubResource("Shelter"),SubResource("PressOn")])

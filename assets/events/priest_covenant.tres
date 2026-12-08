@@ -12,9 +12,9 @@ result_text = "牧师将手轻放在你的伤口上，温暖的光芒驱散了�
 
 [sub_resource type="Resource" id="Covenant"]
 script = ExtResource("2")
-text = "立下光之誓约 · 获得偏光圣契\n光伤害 +100% · 影伤害 −50%"
+text = "立下光之誓约 · 获得偏光圣契\n光伤害 +50% · 影伤害 −25%"
 relic_id = "sun_covenant"
-result_text = "你接过偏光圣契，金色纹路随誓言亮起，脚下的影子却暗淡了几分。\n获得唯一遗物：偏光圣契。光形态伤害提高 100%，影形态伤害降低 50%。"
+result_text = "你接过偏光圣契，金色纹路随誓言亮起，脚下的影子却暗淡了几分。\n获得唯一遗物：偏光圣契。光形态伤害提高 50%，影形态伤害降低 25%。"
 
 [resource]
 script = ExtResource("1")

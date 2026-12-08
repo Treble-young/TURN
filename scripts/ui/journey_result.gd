@@ -36,7 +36,7 @@ func _ready() -> void:
 	story.text = "魔王倒下了。一股无法抗拒的力量，却驱使你一步步走向他曾端坐的王座。当你坐下，熟悉的阴影重新笼罩大殿。此刻你才明白：你终结的只是魔王的性命，而非他的命运。如今的你，与他又有什么不同？\n\n其它结局暂未开放。" if Expedition.won else "勇者倒在了旅途中，未竟的誓言随风散去。本该宏伟的史诗，在抵达终章之前便戛然而止。"
 	list.add_child(story)
 	list.add_child(HSeparator.new())
-	var rows := [["总计造成伤害",str(roundi(Expedition.journey_damage))+" 点"],["消灭怪物",str(Expedition.journey_kills)+" 只"],["吸收经验",str(Expedition.total_experience)],["获得金币",str(Expedition.journey_gold)+" 枚"],["提升等级",str(Expedition.level-1)+" 次"],["经历节点",str(Expedition.journey_nodes)+" 个"],["获得遗物",str(Expedition.journey_relics)+" 件"]]
+	var rows := [["总计造成伤害",str(roundi(Expedition.journey_damage))],["消灭怪物",str(Expedition.journey_kills)],["吸收经验",str(Expedition.total_experience)],["获得金币",str(Expedition.journey_gold)],["提升等级",str(Expedition.level-1)],["经历节点",str(Expedition.journey_nodes)],["获得遗物",str(Expedition.journey_relics)]]
 	var bold := SystemFont.new()
 	bold.font_names = PackedStringArray(["Microsoft YaHei UI","Microsoft YaHei"])
 	bold.font_weight = 700
@@ -52,11 +52,6 @@ func _ready() -> void:
 		var value := preload("res://scripts/ui/atlas_number.gd").new()
 		value.text = str(entry[1]).get_slice(" ",0)
 		row.add_child(value)
-		var unit := Label.new()
-		unit.text = str(entry[1]).get_slice(" ",1) if str(entry[1]).contains(" ") else ""
-		unit.add_theme_font_size_override("font_size",25)
-		unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(unit)
 	var end := Button.new()
 	end.text = "结束旅程"
 	end.custom_minimum_size = Vector2(360,65)
