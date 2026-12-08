@@ -177,7 +177,16 @@ func _refresh_choices() -> void:
 		var allowed := Expedition.can_choose_event(index)
 		var button := _button(choice.text, _choose.bind(index), not allowed)
 		if not allowed:
-			button.tooltip_text = "金币不足" if Expedition.gold < choice.gold_cost else ("没有可以交换的遗物" if choice.exchange_relic else "已持有此唯一遗物或生命不足")
+			if Expedition.gold < choice.gold_cost:
+				button.tooltip_text = "金币不足"
+			elif choice.exchange_relic:
+				button.tooltip_text = "没有可用的交换组合"
+			elif choice.random_common_relic:
+				button.tooltip_text = "本局已获得过所有可抽取的普通遗物"
+			elif not choice.relic_id.is_empty() and not Expedition.can_receive_relic(choice.relic_id):
+				button.tooltip_text = "本局已经获得过此遗物"
+			else:
+				button.tooltip_text = "生命不足"
 		elif not choice.relic_id.is_empty():
 			button.tooltip_text = Expedition.ITEMS[choice.relic_id]["effect"]
 
@@ -252,6 +261,8 @@ func _refresh_shop() -> void:
 	choices.position = Vector2(118, 105)
 	choices.size = Vector2(916, 230)
 	narrative.text = event.story if Expedition.report.is_empty() else Expedition.report
+	if Expedition.offers.is_empty() and Expedition.report.is_empty():
+		narrative.text = "商人暂时没有新的遗物可出售。"
 	for id in Expedition.offers:
 		var item: Dictionary = Expedition.ITEMS[id]
 		var price := Expedition.shop_price(id)
@@ -279,7 +290,7 @@ func _refresh_shop() -> void:
 		description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		description.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(description)
-		button.tooltip_text = "已持有该唯一遗物" if blocked else ("金币不足" if Expedition.gold < price else item["effect"])
+		button.tooltip_text = "本局已经获得过此遗物" if blocked else ("金币不足" if Expedition.gold < price else item["effect"])
 	var leave := _button("收好行囊，继续前进", _shop_leave)
 	leave.custom_minimum_size = Vector2(450, 450.0 * 177.0 / 735.0)
 
@@ -316,6 +327,13 @@ func _refresh_treasure() -> void:
 	if not Expedition.node_pending:
 		_button("继续旅途",func(): TideTransition.change_scene(MAP))
 		return
+	if Expedition.offers.is_empty():
+		narrative.text = "宝箱里已经没有你未曾获得的遗物。"
+		_button("继续旅途", func():
+			Expedition.leave_wish()
+			TideTransition.change_scene(MAP)
+		)
+		return
 	for index in Expedition.offers.size():
 		var id: String = Expedition.offers[index]
 		var item: Dictionary = Expedition.ITEMS[id]
@@ -343,9 +361,10 @@ func _refresh_treasure() -> void:
 		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(detail)
 		button.tooltip_text = item.effect
-	var both := _button("我全都要\n失去6点生命与等量上限 · 获得以上两个遗物",_treasure_all,not Expedition.can_take_all_treasure())
-	both.add_theme_font_size_override("font_size",16)
-	if both.disabled: both.tooltip_text = "需要生命和生命上限均大于6，且能领取两件遗物。"
+	if Expedition.offers.size() == 2:
+		var both := _button("我全都要\n失去6点生命与等量上限 · 获得以上两个遗物",_treasure_all,not Expedition.can_take_all_treasure())
+		both.add_theme_font_size_override("font_size",16)
+		if both.disabled: both.tooltip_text = "需要生命和生命上限均大于6，且能领取两件遗物。"
 
 func _treasure_pick(id: String) -> void:
 	Expedition.complete_wish(id)

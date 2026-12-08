@@ -12,8 +12,6 @@ const MAP := "res://scenes/expedition/route_map.tscn"
 const FIELD := Rect2(40, 107, 1072, 498)
 const GOLD := Color("#e5c082")
 const TEXT := Color("#e6ded3")
-const START_SHIELD_RATIO := 0.30
-const FORM_SHIELD_RATIO := 0.10
 const SPAWN_POINTS := [
 	Vector2(230, 216), Vector2(922, 216), Vector2(228, 507),
 	Vector2(925, 507), Vector2(578, 200), Vector2(578, 519),
@@ -29,6 +27,7 @@ var intermission := -1.0
 var collecting := false
 var finished := false
 var initial_experience := 0
+var battle_entry_attack_bonus := 0.0
 var battle_map: EditableBattleMap
 var active_field := FIELD
 var follow_camera: BattleFollowCamera
@@ -45,7 +44,9 @@ func _ready() -> void:
 	progress.total_experience = Expedition.total_experience
 	initial_experience = progress.total_experience
 	player.max_health = Expedition.max_health(progress.level)
-	player.attack_damage = Expedition.damage(progress.level)
+	# 战斗中金币变化和升级都沿用入场时算出的指环加成。
+	battle_entry_attack_bonus = Expedition.battle_entry_attack_bonus()
+	player.attack_damage = Expedition.damage(progress.level) + battle_entry_attack_bonus
 	player.refresh_skills()
 	player.move_speed = Expedition.BASE_SPEED
 	player.health = Expedition.health
@@ -91,9 +92,6 @@ func _ready() -> void:
 	battle_hud.name = "BattleHUD"
 	hud.add_child(battle_hud)
 	battle_hud.bind_player(player)
-	player.form_changed.connect(_replenish_shield)
-	if Expedition.relics.has("eclipse_shield"):
-		player.set_shield(player.max_health * START_SHIELD_RATIO)
 	player.died.connect(_defeat)
 	progress.leveled_up.connect(_level_up)
 	add_child(preload("res://scripts/upgrades/upgrade_picker.gd").new())
@@ -187,14 +185,8 @@ func _level_up(new_level: int) -> void:
 	Expedition.pending_upgrades += 1
 	var bonus := Expedition.max_health(new_level) - player.max_health
 	player.max_health += bonus
-	player.attack_damage = Expedition.damage(new_level)
+	player.attack_damage = Expedition.damage(new_level) + battle_entry_attack_bonus
 	battle_hud.update_health(player.health, player.max_health)
-
-func _replenish_shield(_form: int) -> void:
-	if not collecting and not finished and not player.is_dead:
-		var gain := player.health * FORM_SHIELD_RATIO if Expedition.relics.has("eclipse_shield") else 0.0
-		if Expedition.relics.has("fine_soft_armor"): gain += 5.0
-		if gain > 0.0: player.set_shield(player.shield + gain)
 
 func _victory() -> void:
 	finished = true

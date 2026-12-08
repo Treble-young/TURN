@@ -9,14 +9,14 @@ func capture(file: String) -> void:
 func check() -> void:
 	var e = root.get_node("Expedition")
 	e.start_run(4)
-	for i in range(20): assert(e.can_receive_relic("blade") and not e._award_item("blade").is_empty())
-	assert(e.used_relic_slots() == 20)
+	for id in e.ITEMS: assert(e.can_receive_relic(id) and not e._award_item(id).is_empty())
+	assert(e.used_relic_slots() == e.ITEMS.size())
 	e._award_item("blood_rose")
 	assert(not e.can_receive_relic("blood_rose"))
 	var inventory := VBoxContainer.new()
 	root.add_child(inventory)
 	load("res://scripts/ui/relic_slots.gd").populate(inventory)
-	assert(inventory.get_child(1).get_child_count() == 21)
+	assert(inventory.get_child(1).get_child_count() == e.ITEMS.size())
 	e.current_kind = e.Kind.REST
 	e.node_pending = true
 	e.experience = 15
@@ -45,8 +45,10 @@ func check() -> void:
 	assert(get_nodes_in_group("damage_numbers").any(func(number): return number.ink == Color("#ffe069")))
 	await capture("combat-ui-restored")
 	arena._victory()
-	var reward = arena.get_child(arena.get_child_count()-1)
-	e.battle_rewards.relic = "eclipse_shield"
+	await scene_changed
+	await create_timer(0.55).timeout
+	var reward = current_scene
+	e.battle_rewards.relic = "gold_ring"
 	e.battle_rewards.relic_claimed = false
 	e.pending_upgrades = 2
 	e.health = 50
@@ -55,8 +57,8 @@ func check() -> void:
 	assert(not reward.next_button.disabled)
 	var relic_card = reward.card_views.relic
 	var labels = relic_card.find_children("*","Label",true,false)
-	assert(labels.any(func(label): return label.text == e.ITEMS.eclipse_shield.name))
-	assert(labels.any(func(label): return label.text == e.ITEMS.eclipse_shield.effect))
+	assert(labels.any(func(label): return label.text == e.ITEMS.gold_ring.name))
+	assert(labels.any(func(label): return label.text == e.ITEMS.gold_ring.effect))
 	assert(not reward.cards.find_children("*","Button",true,false).any(func(button): return button.text == "放弃此遗物"))
 	await capture("rewards-relic-heading")
 	var old_gold: int = e.gold
@@ -81,7 +83,7 @@ func check() -> void:
 	await scene_changed
 	assert(e.gold > old_gold and e.relics.is_empty() and e.pending_upgrades == 0 and e.upgrade_choices.is_empty())
 	assert(e.battle_rewards.gold_claimed and e.battle_rewards.relic_claimed and e.battle_rewards.recovery_claimed)
-	print("PASS: live arena HP/numbers, unlimited relics/unique rules/UI count, rest XP/level/one-use, reward heading/skip removal, cancel/confirm leaving, parchment upgrades and multi-pick")
+	print("PASS: live arena HP/numbers, distinct relics and inventory count, rest XP/level/one-use, reward heading/skip removal, cancel/confirm leaving, parchment upgrades and multi-pick")
 	current_scene.queue_free()
 	for sound in root.get_node("MusicManager").get_children():
 		if sound is AudioStreamPlayer:

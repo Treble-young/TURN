@@ -50,7 +50,7 @@ func check() -> void:
 	e.health = 100
 	e.complete_wish("coin")
 	assert(e.relics.size() == 1 and e.health == 100 and e.max_health() == 100)
-	prepare(e,["eclipse_shield","phoenix_feather"])
+	prepare(e,["gold_ring","phoenix_feather"])
 	change_scene_to_file("res://scenes/events/story_event.tscn")
 	await scene_changed
 	var view = current_scene
@@ -70,7 +70,9 @@ func check() -> void:
 	arena.set_process(false)
 	arena.player.set_physics_process(false)
 	arena._victory()
-	var rewards = arena.get_child(arena.get_child_count()-1)
+	await scene_changed
+	await create_timer(0.55).timeout
+	var rewards = current_scene
 	assert(rewards.next_button.get_theme_stylebox("focus") is StyleBoxTexture)
 	rewards._continue()
 	assert(rewards.leave_confirmation.get_child(1).texture.resource_path.ends_with("confirmation_panel.png"))

@@ -37,32 +37,32 @@ const KIND_NAMES := ["常规交锋", "强敌试炼", "宿命对决", "道中行�
 const KIND_DETAILS := [
 	"清除一波敌人。战胜后获得金币，并有机会获得物品。",
 	"迎战两波更强的敌人，获得更多经验和金币。",
-	"击败本层首领，必定获得一件物品。",
-	"用金币购买物品，获得攻击、生命、护盾或金币收益等增益。可以购买多件，也可以直接离开。",
+	"击败本层首领，可获得一件本局尚未得到的遗物。",
+	"用金币购买遗物，获得攻击、生命或金币收益等增益。可以购买多件，也可以直接离开。",
 	"在营火旁休息可以恢复生命值。",
 	"邂逅不同的人物并作出选择。事件随层数变化，部分选择可能触发战斗。",
-	"宝箱中有两件遗物。任选一件，或献出6点生命与上限带走两件。",
+	"从宝箱领取一件遗物。若有两件，可以献出6点生命与上限全部带走。",
 ]
 # icon 按图集从左到右、从上到下编号。
 const ITEMS := {
-	"sun_covenant": {"icon": 3, "name": "偏光圣契", "effect": "光形态伤害提高 100%，影形态伤害降低 50%。", "price": 0, "unique": true, "event_only": true},
-	"blood_rose": {"icon_path":"res://assets/ui/relics/blood_rose.png", "name":"染血玫瑰", "effect":"获得时立即恢复所有生命值。", "price":16, "unique":true, "full_heal":true},
-	"fine_soft_armor": {"icon": 0, "name": "精良软甲", "effect": "战斗中每次形态切换完成后，获得 5 点护盾。", "price": 16, "unique": true, "event_only": true},
-	"blade": {"icon": 4, "name": "磨锋石", "effect": "攻击伤害 +4", "price": 18},
+	"sun_covenant": {"icon": 3, "name": "偏光圣契", "effect": "光形态伤害提高 100%，影形态伤害降低 50%。", "price": 0, "event_only": true},
+	"blood_rose": {"icon_path":"res://assets/ui/relics/blood_rose.png", "name":"染血玫瑰", "effect":"获得时立即恢复所有生命值。", "price":16, "full_heal":true},
+	"blade": {"icon": 4, "name": "磨锋石", "effect": "攻击伤害 +8", "price": 18},
 	"heart": {"icon": 5, "name": "琥珀护符", "effect": "生命上限 +12，并回复 12 生命", "price": 22, "max_health": 12, "heal_on_acquire": 12},
-	"coin": {"icon": 6, "name": "旧王钱币", "effect": "每场胜利额外获得 3 金币", "price": 16},
-	"victory_badge": {"icon": 7, "name": "凯旋徽章", "effect": "战斗胜利获得的金币 +20%，向上取整。", "price": 22, "unique": true},
-	"eclipse_shield": {"icon": 11, "name": "日蚀护镜", "effect": "开战获得最大生命 30% 的护盾。每次切换光影形态补充当时生命 10% 的护盾，战斗结束后清空。", "price": 32, "rare": true, "unique": true},
-	"merchant_pass": {"icon": 12, "name": "行商契约", "effect": "持有时，商店内所有商品按原价七折出售。", "price": 30, "rare": true, "unique": true},
-	"camp_kit": {"icon": 13, "name": "营火药囊", "effect": "进入休憩之所时立刻额外恢复 12 点生命。", "price": 20, "unique": true},
-	"frailty_seal": {"icon": 14, "name": "衰弱印记", "effect": "战斗中所有敌人的最大生命值降低 15%。", "price": 27, "unique": true},
-	"soul_lantern": {"icon": 15, "name": "引魂灯", "effect": "经验吸收效率 +25%。", "price": 19, "unique": true},
-	"stone_bracer": {"icon": 16, "name": "断石臂环", "effect": "受到远程攻击时，伤害降低 15%。", "price": 22, "unique": true},
-	"homeward_ember": {"icon": 17, "name": "归途火种", "effect": "赢得强敌试炼后，恢复 8 点生命。", "price": 21, "unique": true},
-	"salvage_die": {"icon": 18, "name": "拾遗骰", "effect": "每层第一次普通战斗未掉落遗物时，按原概率重投一次。", "price": 24, "unique": true},
-	"traveler_ink": {"icon": 19, "name": "旅人墨契", "effect": "每层首次完成事件以及每次进入休憩之所时，额外获得 8 金币。", "price": 22, "unique": true},
-	"phoenix_feather": {"icon": 20, "name": "不死鸟之羽", "effect": "本次远征首次触发致命伤时，以最大生命值的 50% 复活。仅可触发一次。", "price": 42, "rare": true, "weight": 1, "unique": true},
-	"pilgrim_chalice": {"icon": 21, "name": "旅露圣杯", "effect": "每次进入非战斗节点时，恢复 2 点生命。", "price": 34, "rare": true, "weight": 1, "unique": true},
+	"coin": {"icon": 6, "name": "旧王钱币", "effect": "每场胜利额外获得 6 金币", "price": 16},
+	"victory_badge": {"icon": 7, "name": "凯旋徽章", "effect": "战斗胜利获得的金币 +20%，向上取整。", "price": 22},
+	"merchant_pass": {"icon": 12, "name": "行商契约", "effect": "持有时，商店内所有商品按原价七折出售。", "price": 30, "rare": true},
+	"camp_kit": {"icon": 13, "name": "营火药囊", "effect": "进入休憩之所时立刻额外恢复 12 点生命。", "price": 20},
+	"frailty_seal": {"icon": 14, "name": "衰弱印记", "effect": "战斗中所有敌人的最大生命值降低 15%。", "price": 27},
+	"soul_lantern": {"icon": 15, "name": "引魂灯", "effect": "经验吸收效率 +25%。", "price": 19},
+	"stone_bracer": {"icon": 16, "name": "断石臂环", "effect": "受到远程攻击时，伤害降低 15%。", "price": 22},
+	"homeward_ember": {"icon": 17, "name": "归途火种", "effect": "赢得强敌试炼后，恢复 8 点生命。", "price": 21},
+	"salvage_die": {"icon": 18, "name": "拾遗骰", "effect": "每层第一次普通战斗未掉落遗物时，按原概率重投一次。", "price": 24},
+	"traveler_ink": {"icon": 19, "name": "旅人墨契", "effect": "每层首次完成事件以及每次进入休憩之所时，额外获得 8 金币。", "price": 22},
+	"phoenix_feather": {"icon": 20, "name": "不死鸟之羽", "effect": "本次远征首次触发致命伤时，以最大生命值的 50% 复活。仅可触发一次。", "price": 42, "rare": true, "weight": 1},
+	"pilgrim_chalice": {"icon": 21, "name": "旅露圣杯", "effect": "每次进入非战斗节点时，恢复 2 点生命。", "price": 34, "rare": true, "weight": 1},
+	"gold_ring": {"icon_path": "res://assets/ui/relics/gold_ring.png", "name": "聚金指环", "effect": "开战时，每持有 1 金币使本场攻击 +0.1。", "price": 28, "rare": true},
+	"red_jade": {"icon_path": "res://assets/ui/relics/red_jade.png", "name": "赤玉吊坠", "effect": "获得时生命上限 +20，并恢复 10 点生命。", "price": 24, "max_health": 20, "heal_on_acquire": 10},
 }
 
 const SKILLS := preload("res://scripts/upgrades/skill_catalog.gd")
@@ -86,6 +86,7 @@ var level := 1
 var experience := 0
 var total_experience := 0
 var relics: Dictionary = {}
+var _acquired_relics: Dictionary = {}
 var event_followup: StoryEventDefinition
 var story_catalog: Resource
 var event_attack_bonus := 0.0
@@ -143,6 +144,7 @@ func start_run(requested_seed: int = -1, selected_difficulty: int = Difficulty.S
 	experience = 0
 	total_experience = 0
 	relics.clear()
+	_acquired_relics.clear()
 	event_attack_bonus = 0.0
 	sacrificed_max_health = 0.0
 	rest_entry_healed = 0.0
@@ -345,7 +347,11 @@ func max_health(at_level: int = 0) -> float:
 	return maximum
 
 func damage(at_level: int) -> float:
-	return event_attack_bonus + BASE_DAMAGE + (at_level - 1) * DAMAGE_PER_LEVEL + 4.0 * relics.get("blade", 0)
+	var blade_bonus := 8.0 if relics.has("blade") else 0.0
+	return event_attack_bonus + BASE_DAMAGE + (at_level - 1) * DAMAGE_PER_LEVEL + blade_bonus
+
+func battle_entry_attack_bonus() -> float:
+	return gold * 0.1 if relics.has("gold_ring") else 0.0
 
 func drop_chance(kind: int) -> float:
 	if kind == Kind.BOSS:
@@ -356,9 +362,12 @@ func drop_chance(kind: int) -> float:
 func _item_roll_weight(id: String, common_only: bool) -> int:
 	var item: Dictionary = ITEMS[id]
 	var rare: bool = item.get("rare", false)
-	if item.get("event_only", false) or (common_only and rare) or _unique_relic_unavailable(id):
+	if item.get("event_only", false) or (common_only and rare) or not can_receive_relic(id):
 		return 0
 	return item.get("weight", RARE_ITEM_WEIGHT if rare else COMMON_ITEM_WEIGHT)
+
+func _has_rollable_relic(common_only: bool = false) -> bool:
+	return ITEMS.keys().any(func(id: String): return _item_roll_weight(id, common_only) > 0)
 
 func _roll_item(excluded: Array[String] = [], common_only: bool = false) -> String:
 	var weights := {}
@@ -386,9 +395,10 @@ func _heal(amount: float) -> float:
 	return health - before
 
 func _award_item(id: String) -> String:
-	if not can_receive_relic(id): return "已持有该唯一遗物"
+	if not can_receive_relic(id): return "本局已经获得过此遗物"
 	var item: Dictionary = ITEMS[id]
-	relics[id] = int(relics.get(id, 0)) + 1
+	_acquired_relics[id] = true
+	relics[id] = 1
 	if item.get("full_heal",false): _heal(max_health())
 	var instant_heal: float = item.get("heal_on_acquire", 0.0)
 	if instant_heal > 0.0:
@@ -498,7 +508,7 @@ func win_battle(remaining_health: float, progress: ExperienceProgress, defer_rew
 		base_gold = 10
 	elif current_kind == Kind.BOSS:
 		base_gold = 14
-	var earned := base_gold + 2 * (floor_number - 1) + 3 * int(relics.get("coin", 0))
+	var earned := base_gold + 2 * (floor_number - 1) + (6 if relics.has("coin") else 0)
 	if relics.has("victory_badge"):
 		earned = ceili(earned * 1.20)
 	battle_rewards = {"gold": earned, "gold_claimed": not defer_rewards, "relic": "", "relic_claimed": true, "recovery_claimed": not defer_rewards}
@@ -521,10 +531,8 @@ func win_battle(remaining_health: float, progress: ExperienceProgress, defer_rew
 			if defer_rewards:
 				battle_rewards.relic = id
 				battle_rewards.relic_claimed = false
-			elif can_receive_relic(id):
-				result += "\n获得%s · %s" % [ITEMS[id]["name"], _award_item(id)]
 			else:
-				result += "\n已持有该唯一遗物，无法再次领取%s。" % ITEMS[id]["name"]
+				result += "\n获得%s · %s" % [ITEMS[id]["name"], _award_item(id)]
 	# 战斗型事件通关后才算完成，因此墨契奖励在此结算。
 	if event_battle_pending:
 		result += _reward_event_completion()
@@ -564,10 +572,8 @@ func can_choose_event(index: int) -> bool:
 	var event := current_story_event()
 	if event == null or index < 0 or index >= event.choices.size(): return false
 	var choice := event.choices[index]
-	if choice.exchange_relic: return used_relic_slots() > 0
-	if choice.random_common_relic:
-		if not ITEMS.keys().any(func(id: String): return _item_roll_weight(id, true) > 0):
-			return false
+	if choice.exchange_relic: return not relics.is_empty() and _has_rollable_relic()
+	if choice.random_common_relic and not _has_rollable_relic(true): return false
 	return gold >= choice.gold_cost and (choice.health_cost <= 0.0 or health > choice.health_cost) and (choice.relic_id.is_empty() or can_receive_relic(choice.relic_id))
 
 func choose_event(index: int) -> bool:
@@ -607,16 +613,14 @@ func used_relic_slots() -> int:
 	return count
 
 func can_receive_relic(id: String) -> bool:
-	return ITEMS.has(id) and not _unique_relic_unavailable(id)
-
-func _unique_relic_unavailable(id: String) -> bool:
-	return (id == "phoenix_feather" and revival_spent) or (ITEMS[id].get("unique", false) and relics.has(id))
+	return ITEMS.has(id) and not relics.has(id) and not _acquired_relics.has(id)
 
 ## 由玩家受致命伤时调用。消耗遗物，并记录本轮远征已复活。
 func try_use_revival() -> bool:
 	if not active or not node_pending or not is_battle(current_kind) or revival_spent or not relics.has("phoenix_feather"):
 		return false
 	revival_spent = true
+	_acquired_relics["phoenix_feather"] = true
 	relics.erase("phoenix_feather")
 	return true
 
@@ -631,14 +635,12 @@ func exchange_event_relic(index: int, discarded_id: String) -> bool:
 	if not can_choose_event(index) or not relics.has(discarded_id): return false
 	var choice := current_story_event().choices[index]
 	if not choice.exchange_relic: return false
-	var previous := relics.duplicate()
-	relics[discarded_id] -= 1
-	if relics[discarded_id] <= 0: relics.erase(discarded_id)
-	var excluded: Array[String] = [discarded_id]
-	var received_id := _roll_item(excluded)
-	if received_id.is_empty() or not can_receive_relic(received_id):
-		relics = previous
+	# Roll before discarding so the exchange leaves holdings untouched if the pool is empty.
+	var received_id := _roll_item()
+	if received_id.is_empty():
 		return false
+	_acquired_relics[discarded_id] = true
+	relics.erase(discarded_id)
 	var effect := _award_item(received_id)
 	health = minf(health, max_health())
 	report = "你将%s放上天平，它随光芒消失。\n获得%s · %s" % [ITEMS[discarded_id]["name"], ITEMS[received_id]["name"], effect]

@@ -23,7 +23,7 @@ func run():
  assert(not header._experience_bar.visible)
  e.current_kind = e.Kind.SHOP
  e.node_pending = true
- e.offers.assign(["eclipse_shield","phoenix_feather","pilgrim_chalice"])
+ e.offers.assign(["gold_ring","phoenix_feather","pilgrim_chalice"])
  change_scene_to_file("res://scenes/events/story_event.tscn")
  await scene_changed
  await shot("shop-wrapped-options")

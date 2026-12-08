@@ -137,7 +137,7 @@ func _refresh() -> void:
 			"gold": card = _card("金币",preload("res://assets/ui/stats/gold.png"),"× %d" % reward.gold,"领取金币",_gold,false)
 			"relic":
 				var description := str(Expedition.ITEMS[id].effect)
-				if not Expedition.can_receive_relic(id): description += "\n已持有该唯一遗物"
+				if not Expedition.can_receive_relic(id): description += "\n本局已经获得过此遗物"
 				card = _card(str(Expedition.ITEMS[id].name),UI.relic_icon(id),description,"领取遗物",_relic,not Expedition.can_receive_relic(id))
 			"upgrade": card = _card("升级",preload("res://assets/ui/stats/level.png"),"可选择强化 × %d" % Expedition.pending_upgrades,"选择强化",_upgrade,false)
 			"recovery": card = _card("恢复生命",preload("res://assets/ui/stats/health.png"),"恢复%d点生命值" % Expedition.battle_recovery_amount(),"恢复生命",_recovery,false)

@@ -109,7 +109,7 @@ func _show_page(delta: int) -> void:
 		3:
 			_node(Expedition.Kind.BATTLE, "清除所有波次，战胜后可领取金币，也有机会获得遗物。")
 			_node(Expedition.Kind.ELITE, "敌人更强，金币奖励更丰厚，获得遗物的概率也更高。")
-			_node(Expedition.Kind.BOSS, "本层的首领战，胜利必有遗物。遇到大蜘蛛时，还要清除虫卵和残余敌人。")
+			_node(Expedition.Kind.BOSS, "胜利后掉落一件本局未获得过的遗物，奖池抽完后仅结算其他奖励。遇到大蜘蛛时，还要清除虫卵和残余敌人。")
 		4:
 			_node(Expedition.Kind.SHOP, "花金币购买遗物，可以连续购买，也可以直接离开。")
 			_node(Expedition.Kind.REST, "可以休息恢复生命，也可以研习剑法获取经验。每次到访只能选择一项行动。")

@@ -115,7 +115,7 @@ func _item_row(id: String, for_sale: bool) -> void:
 	var price := Expedition.shop_price(id)
 	var blocked := not Expedition.can_receive_relic(id)
 	var button := UI.action("购买 · %d 金币" % price, _buy.bind(id), blocked or Expedition.gold < price) if for_sale else UI.action("领取", _wish.bind(id), blocked)
-	if blocked: button.tooltip_text = "已持有该唯一遗物"
+	if blocked: button.tooltip_text = "本局已经获得过此遗物"
 	button.custom_minimum_size.x = 142
 	row.add_child(button)
 	body.add_child(row)
