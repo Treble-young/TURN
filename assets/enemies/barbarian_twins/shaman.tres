@@ -7,7 +7,6 @@ script = ExtResource("1")
 display_name = "蛮族萨满"
 max_health = 620.0
 experience_reward = 22
-damage = 14.0
 move_speed = 164.0
 attack_range = 780.0
 attack_interval = 2.8

@@ -7,7 +7,7 @@
 [ext_resource type="Resource" uid="uid://b4qfvqrafesvq" path="res://assets/enemies/goblin.tres" id="goblin"]
 [ext_resource type="Resource" uid="uid://cuxhsb2uv4fej" path="res://assets/enemies/goblin_stone_thrower.tres" id="goblin_stone_thrower"]
 [ext_resource type="Resource" uid="uid://74cenlvbxypj" path="res://assets/enemies/gold_thief.tres" id="gold_thief"]
-[ext_resource type="Resource" path="res://assets/enemies/golem.tres" id="golem"]
+[ext_resource type="Resource" uid="uid://03jjg7vxn36e" path="res://assets/enemies/golem.tres" id="golem"]
 [ext_resource type="Resource" uid="uid://dnn0i823eesoo" path="res://assets/enemies/necromancer.tres" id="necromancer"]
 [ext_resource type="Script" uid="uid://bfibqbfsyvno5" path="res://scripts/enemies/enemy_catalog.gd" id="script"]
 [ext_resource type="Resource" uid="uid://bnj4pyeafvbca" path="res://assets/enemies/shaman.tres" id="shaman"]
@@ -19,7 +19,7 @@
 [ext_resource type="Resource" uid="uid://uorxvfwfd6ar" path="res://assets/enemies/spider_egg.tres" id="spider_egg"]
 [ext_resource type="Resource" uid="uid://bwebtcf4nquxe" path="res://assets/enemies/spider_matriarch.tres" id="spider_matriarch"]
 [ext_resource type="Resource" uid="uid://c273hl7mukcev" path="res://assets/enemies/succubus.tres" id="succubus"]
-[ext_resource type="Resource" path="res://assets/enemies/yeti.tres" id="yeti"]
+[ext_resource type="Resource" uid="uid://bkiqg6pnrs850" path="res://assets/enemies/yeti.tres" id="yeti"]
 
 [resource]
 script = ExtResource("script")

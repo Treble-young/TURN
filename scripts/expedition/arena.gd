@@ -38,6 +38,12 @@ func _ready() -> void:
 		return
 	MusicManager.set_context(&"combat")
 	y_sort_enabled = true
+	var warning_layer := CanvasLayer.new()
+	warning_layer.layer=80
+	add_child(warning_layer)
+	var vignette := preload("res://scripts/ui/low_health_vignette.gd").new()
+	vignette.player=player
+	warning_layer.add_child(vignette)
 	progress = player.experience_progress
 	progress.level = Expedition.level
 	progress.experience = Expedition.experience

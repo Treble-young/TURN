@@ -7,22 +7,30 @@
 [node name="BattleMap" type="Node2D" unique_id=1877180618]
 y_sort_enabled = true
 script = ExtResource("1")
-background_style = 1
+background_style = 2
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1679714597]
 z_index = -10
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Decorations" type="TileMapLayer" parent="." unique_id=906818972]
 z_index = -9
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Transitions" type="TileMapLayer" parent="." unique_id=398192327]
 z_index = -8
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Props" type="Node2D" parent="." unique_id=55362545]
+visible = false
 y_sort_enabled = true
+metadata/background_original_visible = true
 
 [node name="PlayerStart" type="Marker2D" parent="." unique_id=1732213004]
 position = Vector2(576, 385)
@@ -44,6 +52,16 @@ encounter_variant = 2
 position = Vector2(165, 303)
 script = ExtResource("3")
 enemy_kind = "beetle"
+
+[node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=825773164]
+position = Vector2(818, 347)
+script = ExtResource("3")
+enemy_kind = "slime_small"
+
+[node name="Spawn8" type="Marker2D" parent="EnemySpawns" unique_id=357072580]
+position = Vector2(820, 407)
+script = ExtResource("3")
+enemy_kind = "slime_small"
 
 [node name="Spawn11" type="Marker2D" parent="EnemySpawns" unique_id=222464216]
 position = Vector2(880, 299)

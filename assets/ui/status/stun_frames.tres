@@ -1,28 +1,67 @@
-[gd_resource type="SpriteFrames" format=3]
-[ext_resource type="Texture2D" path="res://assets/ui/status/stun.png" id="1"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dib6i3apd25pg"]
+
+[ext_resource type="Texture2D" uid="uid://cc4auh5guknny" path="res://assets/ui/status/stun.png" id="1"]
+
 [sub_resource type="AtlasTexture" id="f0"]
 atlas = ExtResource("1")
-region = Rect2(0.0,0.0,443.5,443.5)
+region = Rect2(0, 0, 443.5, 443.5)
+
 [sub_resource type="AtlasTexture" id="f1"]
 atlas = ExtResource("1")
-region = Rect2(443.5,0.0,443.5,443.5)
+region = Rect2(443.5, 0, 443.5, 443.5)
+
 [sub_resource type="AtlasTexture" id="f2"]
 atlas = ExtResource("1")
-region = Rect2(887.0,0.0,443.5,443.5)
+region = Rect2(887, 0, 443.5, 443.5)
+
 [sub_resource type="AtlasTexture" id="f3"]
 atlas = ExtResource("1")
-region = Rect2(1330.5,0.0,443.5,443.5)
+region = Rect2(1330.5, 0, 443.5, 443.5)
+
 [sub_resource type="AtlasTexture" id="f4"]
 atlas = ExtResource("1")
-region = Rect2(0.0,443.5,443.5,443.5)
+region = Rect2(0, 443.5, 443.5, 443.5)
+
 [sub_resource type="AtlasTexture" id="f5"]
 atlas = ExtResource("1")
-region = Rect2(443.5,443.5,443.5,443.5)
+region = Rect2(443.5, 443.5, 443.5, 443.5)
+
 [sub_resource type="AtlasTexture" id="f6"]
 atlas = ExtResource("1")
-region = Rect2(887.0,443.5,443.5,443.5)
+region = Rect2(887, 443.5, 443.5, 443.5)
+
 [sub_resource type="AtlasTexture" id="f7"]
 atlas = ExtResource("1")
-region = Rect2(1330.5,443.5,443.5,443.5)
+region = Rect2(1330.5, 443.5, 443.5, 443.5)
+
 [resource]
-animations = [{"name":&"stun","loop":true,"speed":10.0,"frames":[{"duration":1.0,"texture":SubResource("f0")},{"duration":1.0,"texture":SubResource("f1")},{"duration":1.0,"texture":SubResource("f2")},{"duration":1.0,"texture":SubResource("f3")},{"duration":1.0,"texture":SubResource("f4")},{"duration":1.0,"texture":SubResource("f5")},{"duration":1.0,"texture":SubResource("f6")},{"duration":1.0,"texture":SubResource("f7")}]}]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("f0")
+}, {
+"duration": 1.0,
+"texture": SubResource("f1")
+}, {
+"duration": 1.0,
+"texture": SubResource("f2")
+}, {
+"duration": 1.0,
+"texture": SubResource("f3")
+}, {
+"duration": 1.0,
+"texture": SubResource("f4")
+}, {
+"duration": 1.0,
+"texture": SubResource("f5")
+}, {
+"duration": 1.0,
+"texture": SubResource("f6")
+}, {
+"duration": 1.0,
+"texture": SubResource("f7")
+}],
+"loop": 1,
+"name": &"stun",
+"speed": 10.0
+}]

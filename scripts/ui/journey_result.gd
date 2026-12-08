@@ -49,11 +49,14 @@ func _ready() -> void:
 		label.add_theme_font_size_override("font_size",25)
 		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(label)
-		var value := Label.new()
-		value.text = entry[1]
-		value.add_theme_font_override("font",bold)
-		value.add_theme_font_size_override("font_size",38)
+		var value := preload("res://scripts/ui/atlas_number.gd").new()
+		value.text = str(entry[1]).get_slice(" ",0)
 		row.add_child(value)
+		var unit := Label.new()
+		unit.text = str(entry[1]).get_slice(" ",1) if str(entry[1]).contains(" ") else ""
+		unit.add_theme_font_size_override("font_size",25)
+		unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(unit)
 	var end := Button.new()
 	end.text = "结束旅程"
 	end.custom_minimum_size = Vector2(360,65)

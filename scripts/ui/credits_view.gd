@@ -29,11 +29,28 @@ func _ready() -> void:
  title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  title.add_theme_font_size_override("font_size",34)
  list.add_child(title)
- var text := Label.new()
- text.text = preload("res://scripts/ui/credits_data.gd").TEXT
- text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- text.add_theme_font_size_override("font_size",22)
- list.add_child(text)
+ var people := preload("res://scripts/ui/credits_data.gd").TEXT.strip_edges().split("\n\n",false)
+ for index in people.size():
+  var entry: String = people[index].strip_edges()
+  var split := entry.find("\n")
+  var heading := HBoxContainer.new()
+  heading.add_theme_constant_override("separation",20)
+  list.add_child(heading)
+  var portrait := TextureRect.new()
+  portrait.texture = load("res://assets/ui/credits/treble.jpg" if index == 0 else "res://assets/ui/credits/kairos.jpg")
+  portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+  portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+  portrait.custom_minimum_size = Vector2(76,76)
+  heading.add_child(portrait)
+  var name_label := Label.new()
+  name_label.text = entry.substr(0,split) if split>=0 else entry
+  name_label.add_theme_font_size_override("font_size",26)
+  heading.add_child(name_label)
+  var text := Label.new()
+  text.text = entry.substr(split+1) if split>=0 else ""
+  text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  text.add_theme_font_size_override("font_size",22)
+  list.add_child(text)
  var back := Button.new()
  back.text = "返回主界面"
  back.custom_minimum_size = Vector2(320,60)

@@ -2,7 +2,7 @@ extends SceneTree
 func _initialize(): run.call_deferred()
 func run():
  var e = root.get_node("Expedition")
- e.start_run(1)
+ e.start_run(1,1)
  e.floor_number = 3
  e.current_kind = e.Kind.BOSS
  e.node_pending = true

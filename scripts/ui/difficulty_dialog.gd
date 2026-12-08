@@ -40,9 +40,9 @@ func _ready() -> void:
 	list.add_child(title)
 	var group := ButtonGroup.new()
 	var descriptions := [
-		"标准\n适合新手或第一次游玩",
-		"困难\n具有一定挑战性\n敌人生命 +20%，伤害 +20%，经验获取效率 -20%",
-		"噩梦\n适合非常熟练的玩家\n敌人生命 +50%，伤害 +50%，经验获取效率 -50%",
+		"标准\n适合新手或第一次游玩\n敌人生命 -20%，伤害 -20%",
+		"困难\n具有一定挑战性\n敌人生命、伤害与经验均无修正",
+		"噩梦\n适合非常熟练的玩家\n敌人生命 +20%，伤害 +20%",
 	]
 	for index in range(3):
 		var button := Button.new()

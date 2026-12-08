@@ -15,7 +15,7 @@ var turn_warning: Node2D
 
 func _ready() -> void:
  super._ready()
- stats.max_health = load("res://assets/enemies/demon_king.tres").max_health
+ stats.max_health = load("res://assets/enemies/demon_king.tres").max_health * Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty] * Expedition.enemy_health_modifier()
  health = stats.max_health
  form_interval = stats.demon_form_interval
  form_time = form_interval
@@ -108,7 +108,7 @@ func _frame_changed() -> void:
  elif action == "shadow_attack":
   for i in range(3):
    if frame >= [5,13,21][i] and once(i) and global_position.distance_to(target.global_position)<=87:
-    target.take_damage(([9,12,15] if combo_empowered else [7,9,12])[i])
+    target.take_damage(([9,12,15] if combo_empowered else [7,9,12])[i] * Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty])
  elif action == "push" and frame>=4 and once(0):
   var direction := (target.global_position-global_position).normalized()
   if direction == Vector2.ZERO: direction = Vector2.LEFT
@@ -128,7 +128,7 @@ func _animation_finished() -> void:
   return
  if action == "to_shadow" or action == "to_light":
   if light: target.boss_stun_remaining = 2.0
-  elif global_position.distance_to(target.global_position)<=turn_radius: target.take_damage(10)
+  elif global_position.distance_to(target.global_position)<=turn_radius: target.take_damage(10 * Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty])
   if is_instance_valid(turn_warning): turn_warning.queue_free()
   light = not light
   form_time = form_interval

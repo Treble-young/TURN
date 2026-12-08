@@ -10,6 +10,7 @@ static var head_positions: Dictionary = {}
 
 @export var stats: EnemyStats
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+var hit_flash: Tween
 var health: float
 var is_dead: bool = false
 var is_attacking: bool = false
@@ -138,6 +139,12 @@ func take_damage(amount: float, shadow_damage: bool = false) -> void:
 	health = maxf(0.0, health - amount)
 	health_bar.update_health(health, stats.max_health)
 	_show_damage_number(amount, shadow_damage)
+	if hit_flash != null and hit_flash.is_valid(): hit_flash.kill()
+	sprite.modulate = Color(1.0,0.25,0.25,sprite.modulate.a)
+	hit_flash = create_tween()
+	hit_flash.tween_property(sprite,"modulate:r",1.0,0.16)
+	hit_flash.parallel().tween_property(sprite,"modulate:g",1.0,0.16)
+	hit_flash.parallel().tween_property(sprite,"modulate:b",1.0,0.16)
 	if health <= 0:
 		is_dead = true
 		Expedition.journey_kills += 1
@@ -148,11 +155,6 @@ func take_damage(amount: float, shadow_damage: bool = false) -> void:
 		collision_mask = 0
 		$CollisionShape2D.set_deferred("disabled", true)
 		sprite.play(&"die")
-	else:
-		sprite.modulate = Color(1.8, 0.65, 0.65)
-		get_tree().create_timer(0.12, false).timeout.connect(func():
-			if is_instance_valid(sprite): sprite.modulate = Color.WHITE
-		)
 
 func _build_health_bar() -> void:
 	# Cache the visible silhouette, not the padded frame rectangle. Different
@@ -340,7 +342,7 @@ func _special_frame() -> void:
 	if is_dead or not is_attacking or attack_hit or sprite.frame < 4: return
 	attack_hit = true
 	if spell == &"summon":
-		for offset in [Vector2(-40,30),Vector2(0,45),Vector2(40,30)]:
+		for offset in [Vector2(-35,35),Vector2(35,35)]:
 			if summoned_count >= stats.summon_limit: break
 			summoned_count += 1
 			var child := load("res://scenes/enemies/enemy.tscn").instantiate() as EclipseEnemy

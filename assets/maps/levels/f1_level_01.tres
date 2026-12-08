@@ -6,5 +6,5 @@
 [resource]
 script = ExtResource("1")
 level_id = "f1_level_01"
-display_name = "暗箭难防"
+display_name = "小试牛刀"
 map_scene = ExtResource("2")

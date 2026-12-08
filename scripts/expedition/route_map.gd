@@ -499,7 +499,11 @@ func _preview_battle(kind: int) -> void:
 	if not splits.is_empty():
 		details.add_child(UI.label("分裂增援：%s" % splits, 15, UI.SOFT))
 	if kind == Expedition.Kind.BOSS and Expedition.floor_number == 1:
-		details.add_child(UI.label("赤腹母蛛在 75%、50%、25% 生命时吐丝并召来小蜘蛛。倒地后散出的虫卵会孵化。", 15, UI.SOFT))
+		details.add_child(UI.label("赤腹母蛛周期性释放蛛丝束缚，并喷射虫卵。虫卵落地10秒后孵化。击败母蛛后仍需清理散出的蜘蛛与虫卵。", 15, UI.SOFT))
+	if kind == Expedition.Kind.BOSS and Expedition.floor_number == 2:
+		details.add_child(UI.label("野蛮人双子协同作战。先降至半血的一方会进入无敌保护；双方均降至半血后，一同进入狂暴阶段。需将两名首领全部击败。",15,UI.SOFT))
+	if kind == Expedition.Kind.BOSS and Expedition.floor_number == 3:
+		details.add_child(UI.label("魔王每28秒交替光影形态，初始形态与勇者相反。光形态释放三道光刃、击退与光之结界；影形态使用三段爪击、传送与咆哮。留意转换时的眩晕与范围冲击。",15,UI.SOFT))
 	# 地图名称与缩略图暂不展示，地图资源和预览接口继续保留。
 
 func _confirm_node() -> void:

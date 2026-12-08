@@ -2,8 +2,8 @@ extends Node
 
 enum Difficulty { STANDARD, HARD, NIGHTMARE }
 const DIFFICULTY_NAMES := ["标准", "困难", "噩梦"]
-const ENEMY_MULTIPLIERS := [1.0, 1.2, 1.5]
-const EXPERIENCE_PERCENT := [100, 80, 50]
+const ENEMY_MULTIPLIERS := [0.8, 1.0, 1.2]
+const EXPERIENCE_PERCENT := [100, 100, 100]
 var difficulty: Difficulty = Difficulty.STANDARD
 var experience_remainder: float = 0.0
 
@@ -37,8 +37,18 @@ const KIND_NAMES := ["常规交锋", "强敌试炼", "宿命对决", "道中行�
 const KIND_DETAILS := [
 	"清除一波敌人。战胜后获得金币，并有机会获得物品。",
 	"迎战两波更强的敌人，获得更多经验和金币。",
+<<<<<<< Updated upstream
 	"击败本层首领，可获得一件本局尚未得到的遗物。",
 	"用金币购买遗物，获得攻击、生命或金币收益等增益。可以购买多件，也可以直接离开。",
+=======
+<<<<<<< HEAD
+	"迎战本层首领，破解其独特机制。最终首领战结束后进入旅程战绩。",
+	"用金币购买物品，获得攻击、生命、护盾或金币收益等增益。可以购买多件，也可以直接离开。",
+=======
+	"击败本层首领，可获得一件本局尚未得到的遗物。",
+	"用金币购买遗物，获得攻击、生命或金币收益等增益。可以购买多件，也可以直接离开。",
+>>>>>>> fbeaf39be52ef25d33eef780f21deaa850b96134
+>>>>>>> Stashed changes
 	"在营火旁休息可以恢复生命值。",
 	"邂逅不同的人物并作出选择。事件随层数变化，部分选择可能触发战斗。",
 	"从宝箱领取一件遗物。若有两件，可以献出6点生命与上限全部带走。",
