@@ -14,6 +14,7 @@ var narrative: Label
 var shared_header: Control
 var exchange_overlay: Control
 var exchange_choice := -1
+var exchange_confirmation: CanvasLayer
 
 func _ready() -> void:
 	if not Expedition.active or not Expedition.node_pending or Expedition.current_kind not in [Expedition.Kind.ENCOUNTER, Expedition.Kind.SHOP, Expedition.Kind.REST, Expedition.Kind.WISH]:
@@ -242,20 +243,17 @@ func _cancel_exchange() -> void:
 	exchange_choice = -1
 
 func _confirm_exchange(id: String) -> void:
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "确认交换遗物"
-	dialog.dialog_text = "丢弃【%s】，获得一个随机遗物？" % Expedition.ITEMS[id]["name"]
-	dialog.ok_button_text = "确认交换"
-	dialog.cancel_button_text = "返回选择"
-	add_child(dialog)
+	if is_instance_valid(exchange_confirmation): return
+	var dialog := preload("res://scripts/ui/parchment_confirmation.gd").new()
+	dialog.message = "丢弃【%s】，获得一个随机遗物？" % Expedition.ITEMS[id]["name"]
+	dialog.confirm_text = "确认交换"
+	dialog.cancel_text = "返回选择"
+	exchange_confirmation = dialog
 	dialog.confirmed.connect(func():
-		if Expedition.exchange_event_relic(exchange_choice, id):
+		if Expedition.exchange_event_relic(exchange_choice,id):
 			_cancel_exchange()
-			_refresh_choices()
-		dialog.queue_free()
-	)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(470, 170))
+			_refresh_choices())
+	add_child(dialog)
 
 func _refresh_shop() -> void:
 	choices.position = Vector2(118, 105)

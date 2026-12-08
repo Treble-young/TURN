@@ -142,7 +142,9 @@ func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> Eclip
 	var is_boss := kind == "boss"
 	var is_twin := kind in ["barbarian_berserker", "barbarian_shaman"]
 	var enemy := ENEMY_SCENE.instantiate() as EclipseEnemy
-	if kind == "spider_matriarch":
+	if kind == "demon_king":
+		enemy.set_script(preload("res://scripts/enemies/demon_king.gd"))
+	elif kind == "spider_matriarch":
 		enemy.set_script(SPIDER_MATRIARCH)
 		enemy.connect("offspring_requested", _spawn)
 	elif kind == "spider_egg":
@@ -191,6 +193,18 @@ func _level_up(new_level: int) -> void:
 func _victory() -> void:
 	finished = true
 	Expedition.experience_remainder = player.experience_remainder
+	if Expedition.floor_number == 3 and Expedition.current_kind == Expedition.Kind.BOSS:
+		Expedition.health = player.health
+		Expedition.level = progress.level
+		Expedition.experience = progress.experience
+		Expedition.total_experience = progress.total_experience
+		Expedition.won = true
+		Expedition.active = false
+		Expedition.node_pending = false
+		Expedition.delete_save()
+		player.lock_combat()
+		TideTransition.change_scene("res://scenes/expedition/journey_result.tscn")
+		return
 	Expedition.win_battle(player.health, progress, true)
 	player.lock_combat()
 	player.set_shield(0)
@@ -199,7 +213,8 @@ func _victory() -> void:
 func _defeat() -> void:
 	finished = true
 	Expedition.lose_battle(progress)
-	_result("勇者倒下了", "本次远征止步于第 %d 层。" % Expedition.floor_number, "查看远征结果")
+	Expedition.delete_save()
+	TideTransition.change_scene("res://scenes/expedition/journey_result.tscn")
 
 func _draw() -> void:
 	if is_instance_valid(battle_map):

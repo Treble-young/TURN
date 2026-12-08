@@ -53,6 +53,7 @@ func _ready() -> void:
 	sprite.frame_changed.connect(_frame_changed)
 	sprite.play(&"move")
 	_build_health_bar()
+	add_child(preload("res://scripts/ui/status_markers.gd").new())
 	bounds_map = get_tree().get_first_node_in_group("battle_bounds")
 	_constrain_to_map()
 	target = get_tree().get_first_node_in_group("player")
@@ -133,11 +134,13 @@ func _throw_stone(aim_point: Vector2) -> void:
 func take_damage(amount: float, shadow_damage: bool = false) -> void:
 	if is_dead or amount <= 0:
 		return
+	Expedition.journey_damage += minf(health,amount)
 	health = maxf(0.0, health - amount)
 	health_bar.update_health(health, stats.max_health)
 	_show_damage_number(amount, shadow_damage)
 	if health <= 0:
 		is_dead = true
+		Expedition.journey_kills += 1
 		_drop_experience()
 		is_attacking = false
 		velocity = Vector2.ZERO

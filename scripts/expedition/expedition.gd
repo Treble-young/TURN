@@ -15,7 +15,7 @@ const STAGE_COUNT := 7
 const EMPTY_NODE := -1
 const CROSSINGS_PER_FLOOR := 7
 const LATERAL_CROSSING_COST := 5
-const STARTING_GOLD := 6
+const STARTING_GOLD := 3
 const BASE_HEALTH := 100.0
 const BASE_DAMAGE := 18.0
 const BASE_SPEED := 240.0
@@ -80,7 +80,16 @@ var run_seed := 0
 var floor_number := 1
 var stage := -1
 var lane := -1
-var gold := 0
+var journey_damage := 0.0
+var journey_kills := 0
+var journey_gold := 0
+var journey_nodes := 0
+var journey_relics := 0
+var light_shadow_value := 0
+var gold := 0:
+	set(value):
+		if value > gold: journey_gold += value-gold
+		gold = value
 var health := BASE_HEALTH
 var level := 1
 var experience := 0
@@ -107,6 +116,12 @@ var report := ""
 var assigned_levels: Dictionary = {}
 
 func start_run(requested_seed: int = -1, selected_difficulty: int = Difficulty.STANDARD) -> void:
+	journey_damage = 0
+	journey_kills = 0
+	journey_gold = 0
+	journey_nodes = 0
+	journey_relics = 0
+	light_shadow_value = 0
 	battle_rewards.clear()
 	upgrades.clear()
 	pending_upgrades = 0
@@ -139,6 +154,7 @@ func start_run(requested_seed: int = -1, selected_difficulty: int = Difficulty.S
 	stage = -1
 	lane = -1
 	gold = STARTING_GOLD
+	journey_gold = STARTING_GOLD
 	health = BASE_HEALTH
 	level = 1
 	experience = 0
@@ -311,6 +327,7 @@ func enter_node(to_stage: int, to_lane: int) -> bool:
 	stage = to_stage
 	lane = to_lane
 	visited.append(Vector2i(stage, lane))
+	journey_nodes += 1
 	current_kind = current_map()[stage][lane]
 	node_pending = true
 	report = ""
@@ -397,6 +414,7 @@ func _heal(amount: float) -> float:
 func _award_item(id: String) -> String:
 	if not can_receive_relic(id): return "本局已经获得过此遗物"
 	var item: Dictionary = ITEMS[id]
+	journey_relics += 1
 	_acquired_relics[id] = true
 	relics[id] = 1
 	if item.get("full_heal",false): _heal(max_health())
@@ -503,12 +521,12 @@ func win_battle(remaining_health: float, progress: ExperienceProgress, defer_rew
 	experience = progress.experience
 	total_experience = progress.total_experience
 	health = clampf(remaining_health, 0.0, max_health())
-	var base_gold := 6
+	var base_gold := 3
 	if current_kind == Kind.ELITE:
-		base_gold = 10
+		base_gold = 5
 	elif current_kind == Kind.BOSS:
-		base_gold = 14
-	var earned := base_gold + 2 * (floor_number - 1) + (6 if relics.has("coin") else 0)
+		base_gold = 7
+	var earned := base_gold + (6 if relics.has("coin") else 0)
 	if relics.has("victory_badge"):
 		earned = ceili(earned * 1.20)
 	battle_rewards = {"gold": earned, "gold_claimed": not defer_rewards, "relic": "", "relic_claimed": true, "recovery_claimed": not defer_rewards}
@@ -662,6 +680,7 @@ func choose_upgrade(id: String) -> bool:
 	if skill(id) >= SKILLS.SKILLS[id].max: return false
 	upgrades[id] = skill(id) + 1
 	pending_upgrades -= 1
+	recalculate_light_shadow()
 	upgrade_history.append(id)
 	upgrade_choices.clear()
 	return true
@@ -710,3 +729,66 @@ func abandon_battle_rewards() -> void:
 		battle_rewards.recovery_claimed = true
 	pending_upgrades = 0
 	upgrade_choices.clear()
+
+var SAVE_PATH := "user://journey.save"
+const SAVE_FIELDS := ["run_seed","difficulty","maps","crossings","lateral_crossings","assigned_levels","floor_number","stage","lane","gold","health","level","experience","total_experience","experience_remainder","relics","event_attack_bonus","sacrificed_max_health","revival_spent","salvage_used_floor","traveler_rewarded_floor","visited","upgrades","pending_upgrades","upgrade_choices","upgrade_history","light_shadow_value","journey_damage","journey_kills","journey_gold","journey_nodes","journey_relics"]
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+func delete_save() -> void:
+	if has_save(): DirAccess.remove_absolute(SAVE_PATH)
+func save_checkpoint() -> bool:
+	if node_pending or not active: return false
+	var data := {"version":1,"rng_state":rng.state,"acquired_relics":_acquired_relics}
+	for field in SAVE_FIELDS: data[field] = get(field)
+	var file := FileAccess.open(SAVE_PATH+".tmp",FileAccess.WRITE)
+	if file == null: return false
+	file.store_var(data)
+	file.close()
+	return DirAccess.rename_absolute(SAVE_PATH+".tmp",SAVE_PATH) == OK
+func load_checkpoint() -> bool:
+	var file := FileAccess.open(SAVE_PATH,FileAccess.READ)
+	if file == null: return false
+	var data = file.get_var(false)
+	file.close()
+	if not data is Dictionary or data.get("version") != 1: return false
+	for field in SAVE_FIELDS:
+		if not data.has(field): return false
+	for field in SAVE_FIELDS: set(field,data[field])
+	_restore_relic_history(data.get("acquired_relics", {}))
+	rng.seed = run_seed
+	rng.state = data.rng_state
+	node_pending = false
+	current_kind = -1
+	active = true
+	won = false
+	event_followup = null
+	event_battle_pending = false
+	battle_rewards.clear()
+	offers.clear()
+	recalculate_light_shadow()
+	report = "已继续上次的征程。"
+	return true
+
+func _restore_relic_history(saved_history: Variant) -> void:
+	_acquired_relics.clear()
+	if saved_history is Dictionary:
+		for id in saved_history:
+			if ITEMS.has(id):
+				_acquired_relics[id] = true
+	# Older checkpoints only recorded current holdings and whether revival was spent.
+	for id in relics.keys():
+		if not ITEMS.has(id):
+			relics.erase(id)
+			continue
+		relics[id] = 1
+		_acquired_relics[id] = true
+	if revival_spent:
+		_acquired_relics["phoenix_feather"] = true
+	health = minf(health, max_health())
+
+func recalculate_light_shadow() -> void:
+	light_shadow_value = 0
+	for id in upgrades:
+		if not SKILLS.SKILLS.has(id): continue
+		var kind: int = SKILLS.SKILLS[id].type
+		light_shadow_value += int(upgrades[id]) * (1 if kind == 0 else -1 if kind == 1 else 0)

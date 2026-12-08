@@ -18,7 +18,7 @@ func check() -> void:
 		var progress = load("res://scripts/characters/experience_progress.gd").new()
 		e.win_battle(100,progress,true)
 		progress.free()
-		assert(e.battle_rewards.gold == [6,10,14][kind])
+		assert(e.battle_rewards.gold == [3,5,7][kind])
 	e.start_run(4)
 	e.health = 1
 	e.gold = 100
@@ -46,7 +46,7 @@ func check() -> void:
 	assert(e.gold==gold_before+8 and not e.node_pending)
 	assert(not e.study_swordsmanship() and not e.accept_rest_commission())
 	assert(view.choices.get_child_count()==1)
-	print("PASS: editable shared catalog, gold 6/10/14, 13 backgrounds, rose purchase/full-heal/unique/icon, removed relics, rest layout and mutually exclusive commission")
+	print("PASS: editable shared catalog, gold 3/5/7, 13 backgrounds, rose purchase/full-heal/unique/icon, removed relics, rest layout and mutually exclusive commission")
 	for child in root.get_node("MusicManager").get_children():
 		if child is AudioStreamPlayer:
 			child.stop()

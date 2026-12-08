@@ -11,7 +11,7 @@ func run():
  var varied := false
  for seed in range(20):
   e.start_run(seed)
-  assert(e.maps.size()==3 and e.gold==6)
+  assert(e.maps.size()==3 and e.gold==3)
   for floor_map in e.maps:
    if not floor_map[5].has(-1): varied = true
  assert(varied)
@@ -58,7 +58,7 @@ func run():
  await scene_changed
  await create_timer(0.6).timeout
  assert(current_scene.scene_file_path.ends_with("route_map.tscn"))
- print("PASS: 3 floors, starting gold 6, gaps not fixed, route XP; bounded shop; node return transition; standalone rewards, header inventories, picker and return transition")
+ print("PASS: 3 floors, starting gold 3, gaps not fixed, route XP; bounded shop; node return transition; standalone rewards, header inventories, picker and return transition")
  current_scene.queue_free()
  for sound in root.get_node("MusicManager").get_children():
   if sound is AudioStreamPlayer:

@@ -4,7 +4,7 @@
 [resource]
 script = ExtResource("1")
 level_id = "f3_boss"
-display_name = "第3层·待制作首领"
+display_name = "第3层·魔王"
 map_scene = ExtResource("2")
 min_floor = 3
 max_floor = 3

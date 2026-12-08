@@ -18,3 +18,5 @@ extends Resource
 @export var gold_thief: EnemyStats
 @export var barbarian_berserker: EnemyStats
 @export var barbarian_shaman: EnemyStats
+
+@export var demon_king: EnemyStats

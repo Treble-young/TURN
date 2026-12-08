@@ -13,9 +13,10 @@ func check() -> void:
 	var expedition := root.get_node("Expedition")
 	check_lake(expedition)
 	check_acquisition(expedition)
+	check_save_history(expedition)
 	await check_gold_attack(expedition)
 	await check_empty_treasure(expedition)
-	print("PASS: lake odds and retries, once-per-run ownership, coins, health, removed shield relics, entry attack and exhausted treasure")
+	print("PASS: lake odds and retries, once-per-run ownership, save compatibility, coins, health, removed shield relics, entry attack and exhausted treasure")
 	for child in root.get_node("MusicManager").get_children():
 		if child is AudioStreamPlayer:
 			child.stop()
@@ -90,8 +91,40 @@ func check_acquisition(expedition: Node) -> void:
 	assert(not expedition.relics.has("phoenix_feather") and not expedition.can_receive_relic("phoenix_feather"))
 	var progress := ExperienceProgress.new()
 	expedition.win_battle(100.0, progress, true)
-	assert(expedition.battle_rewards.gold == 15) # ceil((6 + 6) × 1.2)
+	assert(expedition.battle_rewards.gold == 11) # ceil((3 + 6) × 1.2)
 	progress.free()
+
+func check_save_history(expedition: Node) -> void:
+	var original_path: String = expedition.SAVE_PATH
+	expedition.SAVE_PATH = "res://.godot/relic-acquisition-%d.save" % Time.get_ticks_usec()
+	expedition.start_run(3)
+	expedition._award_item("blade")
+	expedition.current_kind = expedition.Kind.ENCOUNTER
+	expedition.node_pending = true
+	expedition.event_followup = load(CHURCH)
+	assert(expedition.exchange_event_relic(0, "blade"))
+	assert(expedition.save_checkpoint())
+	expedition.start_run(3)
+	assert(expedition.can_receive_relic("blade"))
+	assert(expedition.load_checkpoint())
+	assert(not expedition.can_receive_relic("blade") and not expedition.relics.has("blade"))
+
+	var file := FileAccess.open(expedition.SAVE_PATH, FileAccess.READ)
+	var legacy_save: Dictionary = file.get_var(false)
+	file.close()
+	legacy_save.erase("acquired_relics")
+	legacy_save["relics"] = {"heart": 2, "eclipse_shield": 1}
+	legacy_save["health"] = 124.0
+	legacy_save["revival_spent"] = true
+	file = FileAccess.open(expedition.SAVE_PATH, FileAccess.WRITE)
+	file.store_var(legacy_save)
+	file.close()
+	assert(expedition.load_checkpoint())
+	assert(expedition.relics == {"heart": 1})
+	assert(expedition.health == 112.0 and expedition.max_health() == 112.0)
+	assert(not expedition.can_receive_relic("heart") and not expedition.can_receive_relic("phoenix_feather"))
+	expedition.delete_save()
+	expedition.SAVE_PATH = original_path
 
 func check_gold_attack(expedition: Node) -> void:
 	expedition.start_run(4)
@@ -109,7 +142,7 @@ func check_gold_attack(expedition: Node) -> void:
 	arena._award_thief_bounty(30)
 	arena.progress.add_experience(arena.progress.experience_required())
 	assert(is_equal_approx(arena.player.attack_damage, 24.3))
-	assert(is_equal_approx(arena.player.form_attack_damage(false), 34.3))
+	assert(is_equal_approx(arena.player.form_attack_damage(false), 24.3 + arena.player.light_base_damage_bonus))
 	assert(expedition.damage(2) == 20.0)
 	set_meta("battle_map_override", MAP)
 	change_scene_to_file(ARENA)
