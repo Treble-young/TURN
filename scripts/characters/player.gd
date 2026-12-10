@@ -66,7 +66,7 @@ var facing_right: bool = false
 func _ready() -> void:
 	health = max_health
 	Expedition.recalculate_light_shadow()
-	current_form = Form.SHADOW if Expedition.light_shadow_value <= 0 else Form.LIGHT
+	current_form = Expedition.initial_player_form() as Form
 	_reset_form_timer()
 	if show_form_debug:
 		var hud := CanvasLayer.new()
@@ -84,18 +84,24 @@ func _ready() -> void:
 
 var opening_ready := false
 var shadow_kills := 0
+var turn_heals := 0
+var flow_stacks := 0
+var aura_remaining := 1.0
 
 var slow_remaining := 0.0
 var boss_slow_remaining := 0.0
 var boss_stun_remaining := 0.0
 var vulnerability_remaining := 0.0
 var web_health := 0.0
+var web_remaining := 0.0
+var protected_hits_used := 0
 var web_sprite: Sprite2D
 
 func bind_with_web(strength: float) -> void:
 	if is_dead or combat_locked:
 		return
 	web_health = maxf(web_health, strength)
+	web_remaining = 6.0
 	velocity = Vector2.ZERO
 	if not is_instance_valid(web_sprite):
 		web_sprite = Sprite2D.new()
@@ -119,6 +125,9 @@ func apply_slow(duration: float = 3.0) -> void:
 	if not is_dead: slow_remaining += duration
 
 func _physics_process(_delta: float) -> void:
+	if web_health > 0:
+		web_remaining = maxf(0, web_remaining-_delta)
+		if web_remaining <= 0: _cut_web(web_health)
 	boss_slow_remaining = maxf(0,boss_slow_remaining-_delta)
 	boss_stun_remaining = maxf(0,boss_stun_remaining-_delta)
 	if boss_stun_remaining > 0:
@@ -133,6 +142,7 @@ func _physics_process(_delta: float) -> void:
 		if _form_label != null:
 			_form_label.text = "TURN..."
 		return
+	_process_shadow_aura(_delta)
 	_advance_form(_delta)
 	if is_transforming:
 		return
@@ -165,7 +175,7 @@ func _physics_process(_delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if web_health > 0.0:
 		direction = Vector2.ZERO
-	velocity = Vector2.ZERO if is_charging else direction * move_speed * (1.0 + 0.1 * Expedition.skill("light_speed" if current_form == Form.LIGHT else "shadow_speed")) * (0.5 if boss_slow_remaining > 0 else 0.75 if slow_remaining > 0 else 1.0)
+	velocity = Vector2.ZERO if is_charging else direction * move_speed * relic_move_multiplier() * (1.0 + 0.1 * Expedition.skill("light_speed" if current_form == Form.LIGHT else "shadow_speed")) * (0.2 if boss_slow_remaining > 0 else 0.75 if slow_remaining > 0 else 1.0)
 	move_and_slide()
 	if not is_attacking:
 		if not direction.is_zero_approx():
@@ -232,6 +242,9 @@ func _begin_transformation() -> void:
 	sprite.play(&"shadow_turn_to_light" if current_form == Form.SHADOW else &"light_turn_to_shadow")
 
 func freeze_enemy(enemy: Node) -> void:
+	if enemy.has_method("begin_player_transform"):
+		enemy.begin_player_transform(Form.LIGHT if current_form == Form.SHADOW else Form.SHADOW)
+		return
 	if not _frozen_enemies.has(enemy):
 		_frozen_enemies[enemy] = enemy.process_mode
 		enemy.process_mode = Node.PROCESS_MODE_DISABLED
@@ -250,13 +263,17 @@ func _finish_transformation() -> void:
 	_play_animation(&"idle")
 	opening_ready = Expedition.skill("opening") > 0
 	var healing := Expedition.skill("heal_turn")
-	if healing > 0: restore_health(1 + healing)
+	if healing > 0 and turn_heals < 5:
+		turn_heals += 1
+		restore_health(1 + healing)
+	flow_stacks = mini(5, flow_stacks+1)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy.is_dead: continue
+		if enemy.has_method("sync_player_form"): enemy.sync_player_form(current_form)
 		if current_form == Form.LIGHT and Expedition.skill("dawn") > 0 and not enemy.is_boss:
 			enemy.stun_remaining = maxf(enemy.stun_remaining, 1 + Expedition.skill("dawn"))
 		elif web_health <= 0.0 and current_form == Form.SHADOW and Expedition.skill("eclipse") > 0:
-			deal_skill_hit(enemy, form_attack_damage(true) * (0.6 + 0.2 * Expedition.skill("eclipse")), true, false)
+			deal_skill_hit(enemy, form_attack_damage(true) * (0.5 * Expedition.skill("eclipse")), true, false)
 	form_changed.emit(current_form)
 
 func _exit_tree() -> void:
@@ -358,6 +375,8 @@ func _on_attack_frame() -> void:
 	targets.sort_custom(func(a: Node2D, b: Node2D): return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position))
 	for index in mini(shadow_target_limit, targets.size()):
 		deal_skill_hit(targets[index], damage, true)
+		if combo_stage == 3 and not targets[index].is_dead and not targets[index].is_boss:
+			targets[index].stun_remaining = maxf(targets[index].stun_remaining, 0.5 * Expedition.skill("dark_moon"))
 
 func set_shield(value: float) -> void:
 	shield = maxf(0.0, value)
@@ -371,6 +390,13 @@ func take_damage(amount: float, ranged: bool = false, slow_duration: float = 0.0
 		amount *= ranged_damage_multiplier
 	if vulnerability_remaining > 0.0:
 		amount *= VULNERABILITY_DAMAGE_MULTIPLIER
+	amount *= 1.0 + Expedition.relic_modifier("incoming_damage") + Expedition.relic_modifier("light_incoming_damage" if current_form == Form.LIGHT else "shadow_incoming_damage")
+	if is_charging and current_form == Form.LIGHT: amount *= 1.0 - 0.25 * Expedition.skill("charge_guard")
+	var damage_cap := Expedition.relic_modifier("damage_cap")
+	if damage_cap > 0: amount = minf(amount, damage_cap)
+	if protected_hits_used < int(Expedition.relic_modifier("protected_hits")):
+		amount = minf(amount, 1.0)
+		protected_hits_used += 1
 	var absorbed := minf(amount, shield)
 	if absorbed > 0.0:
 		set_shield(shield - absorbed)
@@ -440,11 +466,12 @@ func _spawn_light_blade() -> void:
 	blade.owner_player = self
 	blade.enhanced = enhanced_light_blade
 	blade.damage = _light_shot_damage * consume_opening()
-	blade.damage_decay = maxf(0, 0.2 - 0.1 * Expedition.skill("falloff")) if Expedition.skill("pierce") > 0 else 0.0
-	blade.slow_fraction = 0.1 * Expedition.skill("slow")
+	blade.damage_decay = 0.2 if Expedition.skill("pierce") > 0 else 0.0
+	blade.slow_fraction = 0.0
+	blade.full_health_bonus = 0.2 if Expedition.skill("size") > 0 else 0.0
 	blade.remaining_distance = maxf(1.0, light_blade_range)
 	blade.hits_left = (3 if enhanced_light_blade else 1) + maxi(0, light_blade_extra_hits)
-	blade.size_multiplier = lerpf(1.0, max_charge_size_multiplier, _light_charge_ratio()) * (1.0 + 0.15 * Expedition.skill("size"))
+	blade.size_multiplier = lerpf(1.0, max_charge_size_multiplier, _light_charge_ratio())
 	blade.direction = light_blade_aim_direction()
 	get_parent().add_child(blade)
 	blade.global_position = global_position + Vector2(0, -35)
@@ -489,7 +516,7 @@ func lock_combat() -> void:
 
 func refresh_skills() -> void:
 	max_charge_time = 1.5 * (1.0 - 0.1 * Expedition.skill("charge"))
-	light_blade_range = 650.0 * (1.0 + 0.1 * Expedition.skill("size"))
+	light_blade_range = 650.0
 	light_blade_extra_hits = Expedition.skill("pierce")
 	enhanced_light_blade = false
 	shadow_target_limit = 3 + Expedition.skill("sweep")
@@ -510,9 +537,13 @@ func form_time_ratio() -> float:
 	# Skill changes affect the next phase, just as they do for the combat timer.
 	return clampf(form_remaining / _form_phase_duration, 0.0, 1.0)
 
-# Keep shared level/relic attack bonuses intact; light alone gains its initial +10.
+func relic_move_multiplier() -> float:
+	return maxf(0.0, 1.0 + Expedition.relic_modifier("move_speed") + Expedition.relic_modifier("light_speed" if current_form == Form.LIGHT else "shadow_speed")) * (1.0 + 0.03 * Expedition.skill("flow") * flow_stacks)
+
 func form_attack_damage(shadow: bool) -> float:
-	var base := attack_damage if shadow else attack_damage + light_base_damage_bonus
+	var base := attack_damage + maxf(0, max_health-health) * Expedition.relic_modifier("missing_health_attack")
+	if not shadow: base += light_base_damage_bonus
+	base *= 1.0 + Expedition.relic_modifier("damage") + Expedition.relic_modifier("shadow_damage" if shadow else "light_damage")
 	if Expedition.relics.has("sun_covenant"):
 		base *= 0.75 if shadow else 1.5
 	return base
@@ -530,10 +561,13 @@ func deal_skill_hit(enemy: Node2D, amount: float, shadow: bool, allow_mark: bool
 	if enemy.is_dead: return
 	var mark_level := Expedition.skill("mark")
 	var triggered: bool = allow_mark and mark_level > 0 and enemy.form_mark >= 0 and enemy.form_mark != int(shadow)
+	if shadow and enemy.health < enemy.stats.max_health * 0.5 and Expedition.skill("execute") > 0: amount *= 1.2
 	enemy.take_damage(amount, shadow)
+	if not shadow and not enemy.is_dead and not enemy.is_boss:
+		enemy.stun_remaining = maxf(enemy.stun_remaining, 0.5 * Expedition.skill("falloff"))
 	if triggered:
 		enemy.form_mark = -1
-		if not enemy.is_dead: enemy.take_damage(form_attack_damage(shadow) * (0.2 + 0.2 * mark_level), shadow)
+		if not enemy.is_dead: enemy.take_damage(form_attack_damage(shadow) * (0.5 * mark_level), shadow)
 	elif allow_mark and mark_level > 0 and not enemy.is_dead:
 		enemy.form_mark = int(shadow)
 	if enemy.is_dead and shadow and Expedition.skill("leech") > 0:
@@ -555,3 +589,17 @@ func _turn_charge(horizontal: float) -> void:
 	_play_animation(&"attack")
 	sprite.set_frame_and_progress(frame,frame_progress)
 	if not was_playing: sprite.pause()
+
+func light_aura_slow(enemy: Node) -> float:
+	return 0.05 * Expedition.skill("slow") if current_form == Form.LIGHT and not enemy.is_boss and not is_dead else 0.0
+
+func _process_shadow_aura(delta: float) -> void:
+	if current_form != Form.SHADOW or Expedition.skill("shadow_aura")<=0:
+		aura_remaining=1.0
+		return
+	aura_remaining-=delta
+	while aura_remaining<=0:
+		aura_remaining+=1.0
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if not enemy.is_dead and global_position.distance_to(enemy.global_position)<=50:
+				deal_skill_hit(enemy, form_attack_damage(true)*0.2*Expedition.skill("shadow_aura"),true,false)

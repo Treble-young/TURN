@@ -70,27 +70,23 @@ enemy_kind = "necromancer"
 [node name="Spawn9" type="Marker2D" parent="EnemySpawns" unique_id=2045432342]
 position = Vector2(842, 104)
 script = ExtResource("3")
-enemy_kind = "necromancer"
-wave = 2
+enemy_kind = "shadow_hunter"
 encounter_variant = 2
 
 [node name="Spawn11" type="Marker2D" parent="EnemySpawns" unique_id=1950769403]
 position = Vector2(876, 638)
 script = ExtResource("3")
-enemy_kind = "necromancer"
-wave = 2
+enemy_kind = "shadow_hunter"
 encounter_variant = 2
 
 [node name="Spawn12" type="Marker2D" parent="EnemySpawns" unique_id=128593751]
 position = Vector2(317, 635)
 script = ExtResource("3")
-enemy_kind = "necromancer"
-wave = 2
+enemy_kind = "shadow_hunter"
 encounter_variant = 2
 
 [node name="Spawn10" type="Marker2D" parent="EnemySpawns" unique_id=1096862256]
 position = Vector2(325, 88)
 script = ExtResource("3")
-enemy_kind = "necromancer"
-wave = 2
+enemy_kind = "shadow_hunter"
 encounter_variant = 2

@@ -76,7 +76,7 @@ func _refresh() -> void:
 			body.add_child(UI.action("离开商人", _leave_shop))
 		Expedition.Kind.REST:
 			if Expedition.relics.has("traveler_ink"):
-				body.add_child(UI.label("旅人墨契 · 已获得 %d 金币" % Expedition.TRAVELER_GOLD, 16, UI.GOLD))
+				body.add_child(UI.label("旅人墨契 · 已获得 %d 金币" % int(Expedition.relic_modifier("rest_gold")), 16, UI.GOLD))
 			if Expedition.rest_entry_healed > 0.0:
 				body.add_child(UI.label("营火药囊已恢复 %d 点生命。" % roundi(Expedition.rest_entry_healed), 16, UI.GOLD))
 			body.add_child(UI.label("本次休息可恢复 %d 点生命。" % roundi(Expedition.rest_heal_amount()), 16, UI.GOLD))

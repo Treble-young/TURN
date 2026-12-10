@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1"]
+[resource]
+script = ExtResource("1")
+display_name = "侵略者"
+max_health = 169
+move_speed = 90
+damage = 8
+attack_range = 45
+attack_interval = 1.5
+experience_reward = 10
+visual_scale = 0.36
+body_radius = 18
+frames_path = "res://assets/enemies/invader/frames.tres"
+frame_origin = Vector2(-320,-576)
+hit_frame = 3
+retreat_distance = 400
+light_form_speed = 90
+shadow_form_speed = 180
+light_form_damage = 8
+shadow_form_damage = 3
+light_form_interval = 1.5
+shadow_form_interval = 0.7
+light_form_reduction = 0.8

@@ -148,7 +148,9 @@ func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> Eclip
 	var is_boss := kind == "boss"
 	var is_twin := kind in ["barbarian_berserker", "barbarian_shaman"]
 	var enemy := ENEMY_SCENE.instantiate() as EclipseEnemy
-	if kind == "demon_king":
+	if kind in ["invader", "shadow_hunter"]:
+		enemy.set_script(preload("res://scripts/enemies/opposite_form_enemy.gd"))
+	elif kind == "demon_king":
 		enemy.set_script(preload("res://scripts/enemies/demon_king.gd"))
 	elif kind == "spider_matriarch":
 		enemy.set_script(SPIDER_MATRIARCH)
@@ -180,7 +182,7 @@ func _spawn(kind: String, spot: Vector2, origin: Vector2 = Vector2.INF) -> Eclip
 		stats.body_radius += 7.0
 		stats.experience_reward = 40 + Expedition.floor_number * 4
 		enemy.modulate = Color("#ffd6bd")
-	enemy.is_boss = is_boss or is_twin or kind == "spider_matriarch"
+	enemy.is_boss = is_boss or is_twin or kind in ["spider_matriarch", "demon_king"]
 	enemy.stats = stats
 	enemy.position = spot
 	add_child(enemy)
@@ -199,6 +201,7 @@ func _level_up(new_level: int) -> void:
 
 func _victory() -> void:
 	finished = true
+	progress.add_experience(int(Expedition.relic_modifier("victory_experience")))
 	Expedition.experience_remainder = player.experience_remainder
 	if Expedition.floor_number == 3 and Expedition.current_kind == Expedition.Kind.BOSS:
 		Expedition.health = player.health

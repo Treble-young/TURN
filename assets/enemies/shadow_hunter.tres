@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://753fe03w5qo0"]
+
+[ext_resource type="Script" uid="uid://cw5uxevdxcojk" path="res://scripts/enemies/enemy_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "暗影猎手"
+max_health = 144
+experience_reward = 9
+damage = 4
+attack_range = 700
+attack_interval = 1.5
+visual_scale = 0.29
+body_radius = 18
+frames_path = "res://assets/enemies/shadow_hunter/frames.tres"
+retreat_distance = 400
+frame_origin = Vector2(-320, -576)
+hit_frame = 3
+light_form_speed = 100
+shadow_form_speed = 100
+light_form_damage = 2.0
+shadow_form_damage = 2.0
+shadow_form_interval = 0.8

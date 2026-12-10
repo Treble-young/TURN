@@ -11,18 +11,26 @@ background_style = 6
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=306943529]
 z_index = -10
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Decorations" type="TileMapLayer" parent="." unique_id=191140266]
 z_index = -9
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Transitions" type="TileMapLayer" parent="." unique_id=80834018]
 z_index = -8
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Props" type="Node2D" parent="." unique_id=927079019]
+visible = false
 y_sort_enabled = true
+metadata/background_original_visible = true
 
 [node name="PlayerStart" type="Marker2D" parent="." unique_id=100879304]
 position = Vector2(583, 359)
@@ -32,22 +40,22 @@ position = Vector2(583, 359)
 [node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=336558753]
 position = Vector2(230, 216)
 script = ExtResource("3")
-enemy_kind = "succubus"
+enemy_kind = "invader"
 
 [node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=1736739162]
 position = Vector2(240, 524)
 script = ExtResource("3")
-enemy_kind = "succubus"
+enemy_kind = "invader"
 
 [node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1939647847]
 position = Vector2(938, 528)
 script = ExtResource("3")
-enemy_kind = "succubus"
+enemy_kind = "invader"
 
 [node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1339648527]
 position = Vector2(927, 207)
 script = ExtResource("3")
-enemy_kind = "succubus"
+enemy_kind = "invader"
 
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1152134434]
 position = Vector2(581, 162)

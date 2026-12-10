@@ -11,18 +11,26 @@ background_style = 7
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=858574715]
 z_index = -10
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Decorations" type="TileMapLayer" parent="." unique_id=426611188]
 z_index = -9
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Transitions" type="TileMapLayer" parent="." unique_id=41827632]
 z_index = -8
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Props" type="Node2D" parent="." unique_id=583655086]
+visible = false
 y_sort_enabled = true
+metadata/background_original_visible = true
 
 [node name="PlayerStart" type="Marker2D" parent="." unique_id=1104104106]
 position = Vector2(572, 368)
@@ -48,6 +56,12 @@ enemy_kind = "shaman"
 position = Vector2(238, 512)
 script = ExtResource("3")
 enemy_kind = "shaman"
+
+[node name="Spawn9" type="Marker2D" parent="EnemySpawns" unique_id=1211256869]
+position = Vector2(231, 375)
+script = ExtResource("3")
+enemy_kind = "gold_thief"
+encounter_variant = 2
 
 [node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=1698986228]
 position = Vector2(579, 563)

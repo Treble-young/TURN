@@ -62,25 +62,25 @@ enemy_kind = "beetle"
 count = 2
 
 [node name="Spawn13" type="Marker2D" parent="EnemySpawns" unique_id=640171883]
-position = Vector2(753, 404)
+position = Vector2(1009, 403)
 script = ExtResource("3")
 enemy_kind = "beetle"
 encounter_variant = 2
 
 [node name="Spawn14" type="Marker2D" parent="EnemySpawns" unique_id=1135178715]
-position = Vector2(595, 488)
+position = Vector2(598, 648)
 script = ExtResource("3")
 enemy_kind = "beetle"
 encounter_variant = 2
 
 [node name="Spawn15" type="Marker2D" parent="EnemySpawns" unique_id=2131573295]
-position = Vector2(405, 404)
+position = Vector2(117, 399)
 script = ExtResource("3")
 enemy_kind = "beetle"
 encounter_variant = 2
 
 [node name="Spawn16" type="Marker2D" parent="EnemySpawns" unique_id=446310273]
-position = Vector2(585, 319)
+position = Vector2(590, 129)
 script = ExtResource("3")
 enemy_kind = "beetle"
 encounter_variant = 2
@@ -128,7 +128,7 @@ enemy_kind = "beetle"
 count = 2
 
 [node name="Spawn8" type="Marker2D" parent="EnemySpawns" unique_id=2134749451]
-position = Vector2(579, 217)
+position = Vector2(592, 217)
 script = ExtResource("3")
 enemy_kind = "beetle"
 count = 2

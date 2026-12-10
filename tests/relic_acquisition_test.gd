@@ -51,10 +51,10 @@ func check_lake(expedition: Node) -> void:
 
 func check_acquisition(expedition: Node) -> void:
 	expedition.start_run(3)
-	assert(not expedition.ITEMS.has("fine_soft_armor") and not expedition.ITEMS.has("eclipse_shield"))
+	assert(expedition.ITEMS.has("fine_soft_armor") and not expedition.ITEMS.has("eclipse_shield"))
 	expedition._award_item("blade")
 	expedition._award_item("blade")
-	assert(expedition.relics.blade == 1 and expedition.damage(1) == 26.0)
+	assert(expedition.relics.blade == 1 and expedition.damage(1) == 23.0)
 	expedition.health = 50.0
 	expedition.current_kind = expedition.Kind.SHOP
 	expedition.node_pending = true
@@ -91,7 +91,7 @@ func check_acquisition(expedition: Node) -> void:
 	assert(not expedition.relics.has("phoenix_feather") and not expedition.can_receive_relic("phoenix_feather"))
 	var progress := ExperienceProgress.new()
 	expedition.win_battle(100.0, progress, true)
-	assert(expedition.battle_rewards.gold == 11) # ceil((3 + 6) × 1.2)
+	assert(expedition.battle_rewards.gold == 5) # 3 + 2，徽章改为经验奖励
 	progress.free()
 
 func check_save_history(expedition: Node) -> void:

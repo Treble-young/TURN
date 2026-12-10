@@ -4,6 +4,7 @@ var web_cooldown := 6.0
 var egg_cooldown := 14.0
 var egg_rng := RandomNumberGenerator.new()
 func _ready() -> void:
+	is_boss = true
 	super._ready()
 	web_cooldown = stats.web_initial_cooldown
 	egg_cooldown = stats.egg_initial_cooldown

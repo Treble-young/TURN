@@ -19,4 +19,7 @@ extends Resource
 @export var barbarian_berserker: EnemyStats
 @export var barbarian_shaman: EnemyStats
 
+@export var invader: EnemyStats
+@export var shadow_hunter: EnemyStats
+
 @export var demon_king: EnemyStats

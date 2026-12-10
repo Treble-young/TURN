@@ -71,7 +71,20 @@ func _open() -> void:
 		button.add_child(hint)
 		button.pressed.connect(_choose.bind(id))
 		cards.add_child(button)
-	cards.get_child(0).grab_focus()
+	if cards.get_child_count()>0: cards.get_child(0).grab_focus()
+	var refresh := Button.new()
+	refresh.text = "刷新 · %d金币" % Expedition.refresh_upgrade_price()
+	refresh.position = Vector2(416,567)
+	refresh.size = Vector2(320,58)
+	refresh.disabled = not Expedition.can_refresh_upgrades()
+	refresh.tooltip_text = "排除本次强化中所有已展示选项；无足够新选项或金币不足时不可刷新。"
+	refresh.pressed.connect(_refresh)
+	stage.add_child(refresh)
+func _refresh() -> void:
+	if not choosing or not Expedition.refresh_upgrades(): return
+	remove_child(panel)
+	panel.queue_free()
+	_open()
 func _choose(id: String) -> void:
 	if not choosing or not Expedition.choose_upgrade(id): return
 	if get_parent().get("player") != null: get_parent().player.refresh_skills()

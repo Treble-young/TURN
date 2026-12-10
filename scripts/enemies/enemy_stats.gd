@@ -56,3 +56,12 @@ extends Resource
 @export var demon_form_interval: float = 28.0
 @export var demon_barrier_radius: float = 140.0
 @export var demon_turn_radius: float = 140.0
+
+@export_group("反向光影形态")
+@export var light_form_speed: float = 90.0
+@export var shadow_form_speed: float = 180.0
+@export var light_form_damage: float = 8.0
+@export var shadow_form_damage: float = 3.0
+@export var light_form_interval: float = 1.5
+@export var shadow_form_interval: float = 0.7
+@export_range(0.0, 1.0) var light_form_reduction: float = 0.0

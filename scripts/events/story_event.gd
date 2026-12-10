@@ -272,18 +272,18 @@ func _refresh_shop() -> void:
 		icon.texture = UI.relic_icon(id)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.position = Vector2(34,36)
-		icon.size = Vector2(32,32)
+		icon.position = Vector2(54,26)
+		icon.size = Vector2(56,56)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(icon)
 		var heading := UI.label("%s · %d金币" % [item.name,price],17,Color("#452b17"))
-		heading.position = Vector2(78,15)
-		heading.size = Vector2(330,25)
+		heading.position = Vector2(124,15)
+		heading.size = Vector2(284,25)
 		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(heading)
 		var description := UI.label(item.effect,14,Color("#452b17"))
-		description.position = Vector2(78,43)
-		description.size = Vector2(330,52)
+		description.position = Vector2(124,43)
+		description.size = Vector2(284,52)
 		description.max_lines_visible = 3
 		description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		description.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -344,7 +344,7 @@ func _refresh_treasure() -> void:
 		icon.size = Vector2(32,32)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(icon)
-		var heading := UI.label("%s个遗物 · %s" % ["第一" if index == 0 else "第二",item.name],17,Color("#452b17"))
+		var heading := UI.label(item.name,17,Color("#452b17"))
 		heading.position = Vector2(67,14)
 		heading.size = Vector2(315,25)
 		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

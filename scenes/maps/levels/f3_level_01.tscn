@@ -63,9 +63,9 @@ script = ExtResource("3")
 enemy_kind = "shaman"
 
 [node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=206829369]
-position = Vector2(260, 434)
+position = Vector2(13, 448)
 script = ExtResource("3")
-enemy_kind = "shaman"
+enemy_kind = "shadow_hunter"
 
 [node name="Spawn11" type="Marker2D" parent="EnemySpawns" unique_id=769727686]
 position = Vector2(177, 389)
@@ -73,9 +73,9 @@ script = ExtResource("3")
 enemy_kind = "necromancer"
 
 [node name="Spawn8" type="Marker2D" parent="EnemySpawns" unique_id=1545992868]
-position = Vector2(261, 325)
+position = Vector2(14, 339)
 script = ExtResource("3")
-enemy_kind = "shaman"
+enemy_kind = "shadow_hunter"
 
 [node name="Spawn9" type="Marker2D" parent="EnemySpawns" unique_id=146997091]
 position = Vector2(307, 236)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://scripts/events/event_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/events/event_choice.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/events/nun.png" id="3"]
+[sub_resource type="Resource" id="Light"]
+script = ExtResource("2")
+text = "信仰光的戒律\n获得光之祝福"
+relic_id = "light_blessing"
+result_text = "你在修女面前立下誓言。温暖的光芒停驻于剑锋，光形态下受到的伤害降低10%，强化时将有专精光选项。"
+[sub_resource type="Resource" id="Shadow"]
+script = ExtResource("2")
+text = "追随影的教义\n获得影之祝福"
+relic_id = "shadow_blessing"
+result_text = "你选择与暗影同行。修女轻声祝祷，静谧的影子环绕你的双手，影形态下受到的伤害降低10%，强化时将有专精影选项。"
+[resource]
+script = ExtResource("1")
+event_id = "light_shadow_order"
+title = "光影修会"
+npc_name = "修女"
+portrait = ExtResource("3")
+background_id = 13
+story = "光影修会的门前，一位正在祈祷的修女引起了你的注意。你走上前去，她缓缓睁开双眼：『光有光的戒律，影有影的教义。旅人，你愿让哪一种力量指引前路？』"
+min_floor = 1
+max_floor = 3
+choices = Array[ExtResource("2")]([SubResource("Light"),SubResource("Shadow")])

@@ -32,7 +32,7 @@ result_text = "你顶着刺骨的风雪，沿地图上的道路继续前行。"
 [resource]
 script = ExtResource("1")
 event_id = "blizzard_village"
-title = "暴风雪中的村庄"
+title = "漫天冰雪"
 background_id = 7
 story = "你在旅途中突然遭遇了暴风雪，远处依稀可以看到村落的轮廓，但地图上却没有标注出来这座村庄。"
 min_floor = 2

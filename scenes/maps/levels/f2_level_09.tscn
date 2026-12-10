@@ -11,18 +11,26 @@ background_style = 2
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1969473894]
 z_index = -10
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Decorations" type="TileMapLayer" parent="." unique_id=660834809]
 z_index = -9
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Transitions" type="TileMapLayer" parent="." unique_id=2137269116]
 z_index = -8
+enabled = false
 tile_set = ExtResource("2")
+metadata/background_original_enabled = true
 
 [node name="Props" type="Node2D" parent="." unique_id=314146263]
+visible = false
 y_sort_enabled = true
+metadata/background_original_visible = true
 
 [node name="PlayerStart" type="Marker2D" parent="." unique_id=1909838807]
 position = Vector2(576, 385)

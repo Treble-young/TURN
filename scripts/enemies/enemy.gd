@@ -30,16 +30,23 @@ var spell := &""
 var is_boss := false
 var stun_remaining := 0.0
 var movement_slow_remaining := 0.0
-var movement_slow_fraction := 0.0
+var stored_movement_slow_fraction := 0.0
+var movement_slow_fraction := 0.0:
+	set(value): stored_movement_slow_fraction = value
+	get:
+		var aura := 0.0
+		if is_instance_valid(target) and target.has_method("light_aura_slow"): aura = target.light_aura_slow(self)
+		return maxf(stored_movement_slow_fraction, aura)
 var form_mark := -1
 var bounds_map: Node2D
 
 func _ready() -> void:
 	stats = stats.duplicate() as EnemyStats
-	stats.max_health *= Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty] * Expedition.enemy_health_modifier()
+	stats.max_health *= Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty] * Expedition.enemy_health_modifier(is_boss)
 	stats.damage *= Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty]
 	stats.ranged_damage *= Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty]
 	summon_cooldown = stats.summon_interval
+	if not is_boss: stats.move_speed *= 1.0 + Expedition.relic_modifier("enemy_speed")
 	health = stats.max_health
 	heal_cooldown = stats.heal_interval if stats.is_shaman else 0.0
 	sprite.sprite_frames = load(stats.frames_path)
@@ -391,7 +398,7 @@ func _fit_animation_size() -> void:
 		sprite.offset.y = -270.0 + (318.0 + stats.frame_origin.y) / ratio
 
 func apply_movement_slow(fraction: float, duration: float) -> void:
-	movement_slow_fraction = maxf(movement_slow_fraction, fraction)
+	movement_slow_fraction = maxf(stored_movement_slow_fraction, fraction)
 	movement_slow_remaining = maxf(movement_slow_remaining, duration)
 
 func melee_contact(origin: Vector2, reach: float, forward: Vector2) -> bool:

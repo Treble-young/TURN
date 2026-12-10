@@ -14,8 +14,9 @@ var ring: Node2D
 var turn_warning: Node2D
 
 func _ready() -> void:
+ is_boss = true
  super._ready()
- stats.max_health = load("res://assets/enemies/demon_king.tres").max_health * Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty] * Expedition.enemy_health_modifier()
+ stats.max_health = load("res://assets/enemies/demon_king.tres").max_health * Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty] * Expedition.enemy_health_modifier(true)
  health = stats.max_health
  form_interval = stats.demon_form_interval
  form_time = form_interval
@@ -82,7 +83,7 @@ func _physics_process(delta: float) -> void:
   if not light: empowered = false
   begin(prefix()+"_attack")
  else:
-  velocity = difference.normalized() * (75 if light else 110) if distance > (420 if light else 60) else Vector2.ZERO
+  velocity = difference.normalized() * (75 if light else 180) if distance > (420 if light else 60) else Vector2.ZERO
   velocity *= 1.0-movement_slow_fraction
   sprite.flip_h = difference.x>0
   _play_move()
@@ -130,6 +131,7 @@ func _animation_finished() -> void:
   if light: target.boss_stun_remaining = 2.0
   elif global_position.distance_to(target.global_position)<=turn_radius: target.take_damage(10 * Expedition.ENEMY_MULTIPLIERS[Expedition.difficulty])
   if is_instance_valid(turn_warning): turn_warning.queue_free()
+  _summon_skeletons()
   light = not light
   form_time = form_interval
   skill_one = 5
@@ -138,6 +140,15 @@ func _animation_finished() -> void:
  elif action == "barrier_cast" and is_instance_valid(ring): ring.activate()
  is_attacking = false
  _play_move()
+
+func _summon_skeletons() -> void:
+ var rotation := randf() * TAU
+ for index in 5:
+  var spot := global_position + Vector2.RIGHT.rotated(rotation + TAU * index / 5.0) * 100.0
+  var child := get_parent()._spawn("skeleton", spot) as EclipseEnemy
+  child._constrain_to_map()
+  child.is_attacking = true
+  child.sprite.play(&"spawn")
 
 func take_damage(amount: float, shadow_damage: bool = false) -> void:
  super.take_damage(amount,shadow_damage)

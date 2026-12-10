@@ -33,125 +33,73 @@ y_sort_enabled = true
 metadata/background_original_visible = true
 
 [node name="PlayerStart" type="Marker2D" parent="." unique_id=1492510722]
-position = Vector2(1236, 370)
+position = Vector2(580, 391)
 
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=1992125107]
 
-[node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=1695439117]
-position = Vector2(1121, 151)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=1729040338]
-position = Vector2(1081, 222)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 2
-
-[node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1652295598]
-position = Vector2(1031, 149)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1341441236]
-position = Vector2(991, 220)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn9" type="Marker2D" parent="EnemySpawns" unique_id=402245345]
-position = Vector2(1120, 275)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 2
-
-[node name="Spawn10" type="Marker2D" parent="EnemySpawns" unique_id=1747271360]
-position = Vector2(1080, 346)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 2
-
-[node name="Spawn11" type="Marker2D" parent="EnemySpawns" unique_id=1488055201]
-position = Vector2(1030, 273)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn12" type="Marker2D" parent="EnemySpawns" unique_id=359230120]
-position = Vector2(990, 344)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
 [node name="Spawn17" type="Marker2D" parent="EnemySpawns" unique_id=1921195205]
-position = Vector2(20, 380)
+position = Vector2(174, 406)
 script = ExtResource("3")
 enemy_kind = "gold_thief"
-count = 3
 
-[node name="Spawn18" type="Marker2D" parent="EnemySpawns" unique_id=1255343779]
-position = Vector2(912, 531)
+[node name="Spawn1" type="Marker2D" parent="EnemySpawns" unique_id=1066757860]
+position = Vector2(1166, 375)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "shadow_hunter"
+
+[node name="Spawn2" type="Marker2D" parent="EnemySpawns" unique_id=847121563]
+position = Vector2(1078, 579)
+script = ExtResource("3")
+enemy_kind = "shadow_hunter"
+
+[node name="Spawn3" type="Marker2D" parent="EnemySpawns" unique_id=1754647897]
+position = Vector2(875, 655)
+script = ExtResource("3")
+enemy_kind = "shadow_hunter"
+
+[node name="Spawn4" type="Marker2D" parent="EnemySpawns" unique_id=1792448412]
+position = Vector2(596, 701)
+script = ExtResource("3")
+enemy_kind = "shadow_hunter"
 encounter_variant = 2
 
-[node name="Spawn20" type="Marker2D" parent="EnemySpawns" unique_id=2040692009]
-position = Vector2(898, 397)
+[node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=562629633]
+position = Vector2(335, 650)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "shadow_hunter"
 
-[node name="Spawn19" type="Marker2D" parent="EnemySpawns" unique_id=1375331413]
-position = Vector2(901, 265)
+[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=654021503]
+position = Vector2(88, 577)
 script = ExtResource("3")
-enemy_kind = "necromancer"
+enemy_kind = "shadow_hunter"
+
+[node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=1945727538]
+position = Vector2(-92, 398)
+script = ExtResource("3")
+enemy_kind = "shadow_hunter"
+
+[node name="Spawn8" type="Marker2D" parent="EnemySpawns" unique_id=1258320405]
+position = Vector2(84, 160)
+script = ExtResource("3")
+enemy_kind = "shadow_hunter"
+
+[node name="Spawn9" type="Marker2D" parent="EnemySpawns" unique_id=1344842903]
+position = Vector2(323, 72)
+script = ExtResource("3")
+enemy_kind = "shadow_hunter"
+
+[node name="Spawn10" type="Marker2D" parent="EnemySpawns" unique_id=244452695]
+position = Vector2(598, 4)
+script = ExtResource("3")
+enemy_kind = "shadow_hunter"
 encounter_variant = 2
 
-[node name="Spawn13" type="Marker2D" parent="EnemySpawns" unique_id=1628357677]
-position = Vector2(1116, 402)
+[node name="Spawn11" type="Marker2D" parent="EnemySpawns" unique_id=77695618]
+position = Vector2(874, 72)
 script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 2
+enemy_kind = "shadow_hunter"
 
-[node name="Spawn14" type="Marker2D" parent="EnemySpawns" unique_id=339685362]
-position = Vector2(1076, 473)
+[node name="Spawn12" type="Marker2D" parent="EnemySpawns" unique_id=1204366791]
+position = Vector2(1054, 167)
 script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 2
-
-[node name="Spawn15" type="Marker2D" parent="EnemySpawns" unique_id=634050700]
-position = Vector2(1026, 400)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn16" type="Marker2D" parent="EnemySpawns" unique_id=912231163]
-position = Vector2(986, 471)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn5" type="Marker2D" parent="EnemySpawns" unique_id=70145671]
-position = Vector2(1124, 525)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 2
-
-[node name="Spawn6" type="Marker2D" parent="EnemySpawns" unique_id=1603338372]
-position = Vector2(1084, 596)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn7" type="Marker2D" parent="EnemySpawns" unique_id=1683058642]
-position = Vector2(1034, 523)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
-
-[node name="Spawn8" type="Marker2D" parent="EnemySpawns" unique_id=127447901]
-position = Vector2(994, 594)
-script = ExtResource("3")
-enemy_kind = "skeleton"
-count = 3
+enemy_kind = "shadow_hunter"

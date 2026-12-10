@@ -15,7 +15,7 @@ const STAGE_COUNT := 7
 const EMPTY_NODE := -1
 const CROSSINGS_PER_FLOOR := 7
 const LATERAL_CROSSING_COST := 5
-const STARTING_GOLD := 3
+const STARTING_GOLD := 12
 const BASE_HEALTH := 100.0
 const BASE_DAMAGE := 18.0
 const BASE_SPEED := 240.0
@@ -23,10 +23,8 @@ const HEALTH_PER_LEVEL := 4.0
 const DAMAGE_PER_LEVEL := 2.0
 const REST_HEAL_FRACTION := 0.35
 const REST_ENTRY_BONUS := 12.0
-const TRAVELER_GOLD := 8
 const PILGRIM_HEAL := 2.0
 const SHOP_DISCOUNT := 0.70
-const ENEMY_HEALTH_WITH_CURSE := 0.85
 const COMMON_ITEM_WEIGHT := 10
 const RARE_ITEM_WEIGHT := 2
 const NORMAL_DROP := 0.12
@@ -44,26 +42,8 @@ const KIND_DETAILS := [
 	"从宝箱领取一件遗物。若有两件，可以献出6点生命与上限全部带走。",
 ]
 # icon 按图集从左到右、从上到下编号。
-const ITEMS := {
-	"sun_covenant": {"icon": 3, "name": "偏光圣契", "effect": "光形态伤害提高 50%，影形态伤害降低 25%。", "price": 0, "event_only": true},
-	"blood_rose": {"icon_path":"res://assets/ui/relics/blood_rose.png", "name":"染血玫瑰", "effect":"获得时立即恢复所有生命值。", "price":16, "full_heal":true},
-	"blade": {"icon": 4, "name": "磨锋石", "effect": "攻击伤害 +8", "price": 18},
-	"heart": {"icon": 5, "name": "琥珀护符", "effect": "生命上限 +12，并回复 12 生命", "price": 22, "max_health": 12, "heal_on_acquire": 12},
-	"coin": {"icon": 6, "name": "旧王钱币", "effect": "每场胜利额外获得 6 金币", "price": 16},
-	"victory_badge": {"icon": 7, "name": "凯旋徽章", "effect": "战斗胜利获得的金币 +20%，向上取整。", "price": 22},
-	"merchant_pass": {"icon": 12, "name": "行商契约", "effect": "持有时，商店内所有商品按原价七折出售。", "price": 30, "rare": true},
-	"camp_kit": {"icon": 13, "name": "营火药囊", "effect": "进入休憩之所时立刻额外恢复 12 点生命。", "price": 20},
-	"frailty_seal": {"icon": 14, "name": "衰弱印记", "effect": "战斗中所有敌人的最大生命值降低 15%。", "price": 27},
-	"soul_lantern": {"icon": 15, "name": "引魂灯", "effect": "经验吸收效率 +25%。", "price": 19},
-	"stone_bracer": {"icon": 16, "name": "断石臂环", "effect": "受到远程攻击时，伤害降低 15%。", "price": 22},
-	"homeward_ember": {"icon": 17, "name": "归途火种", "effect": "赢得强敌试炼后，恢复 8 点生命。", "price": 21},
-	"salvage_die": {"icon": 18, "name": "拾遗骰", "effect": "每层第一次普通战斗未掉落遗物时，按原概率重投一次。", "price": 24},
-	"traveler_ink": {"icon": 19, "name": "旅人墨契", "effect": "每层首次完成事件以及每次进入休憩之所时，额外获得 8 金币。", "price": 22},
-	"phoenix_feather": {"icon": 20, "name": "不死鸟之羽", "effect": "本次远征首次触发致命伤时，以最大生命值的 50% 复活。仅可触发一次。", "price": 42, "rare": true, "weight": 1},
-	"pilgrim_chalice": {"icon": 21, "name": "旅露圣杯", "effect": "每次进入非战斗节点时，恢复 2 点生命。", "price": 34, "rare": true, "weight": 1},
-	"gold_ring": {"icon_path": "res://assets/ui/relics/gold_ring.png", "name": "聚金指环", "effect": "开战时，每持有 1 金币使本场攻击 +0.1。", "price": 28, "rare": true},
-	"red_jade": {"icon_path": "res://assets/ui/relics/red_jade.png", "name": "赤玉吊坠", "effect": "获得时生命上限 +20，并恢复 10 点生命。", "price": 24, "max_health": 20, "heal_on_acquire": 10},
-}
+const RELIC_CATALOG = preload("res://assets/relics/catalog.tres")
+var ITEMS: Dictionary = RELIC_CATALOG.as_dictionary()
 
 const SKILLS := preload("res://scripts/upgrades/skill_catalog.gd")
 var battle_rewards: Dictionary = {}
@@ -71,6 +51,8 @@ var upgrades: Dictionary = {}
 var pending_upgrades := 0
 var upgrade_choices: Array[String] = []
 var upgrade_history: Array[String] = []
+var upgrade_refresh_count := 0
+var upgrade_seen: Array[String] = []
 
 var rng := RandomNumberGenerator.new()
 var maps: Array = []
@@ -97,6 +79,8 @@ var total_experience := 0
 var relics: Dictionary = {}
 var _acquired_relics: Dictionary = {}
 var event_followup: StoryEventDefinition
+var current_event: StoryEventDefinition
+var seen_events: Array[String] = []
 var story_catalog: Resource
 var event_attack_bonus := 0.0
 var sacrificed_max_health := 0.0
@@ -126,6 +110,8 @@ func start_run(requested_seed: int = -1, selected_difficulty: int = Difficulty.S
 	upgrades.clear()
 	pending_upgrades = 0
 	upgrade_choices.clear()
+	upgrade_refresh_count = 0
+	upgrade_seen.clear()
 	upgrade_history.clear()
 	difficulty = clampi(selected_difficulty, 0, 2) as Difficulty
 	experience_remainder = 0
@@ -161,6 +147,8 @@ func start_run(requested_seed: int = -1, selected_difficulty: int = Difficulty.S
 	total_experience = 0
 	relics.clear()
 	_acquired_relics.clear()
+	seen_events.clear()
+	current_event = null
 	event_attack_bonus = 0.0
 	sacrificed_max_health = 0.0
 	rest_entry_healed = 0.0
@@ -335,11 +323,12 @@ func enter_node(to_stage: int, to_lane: int) -> bool:
 	pilgrim_entry_healed = 0.0
 	event_battle_pending = false
 	event_followup = null
+	current_event = null
 	# 入场奖励在节点确认时发放，因此休息、研习剑法或接受委托都能享受同一份奖励。
 	if not is_battle(current_kind) and relics.has("pilgrim_chalice"):
 		pilgrim_entry_healed = _heal(PILGRIM_HEAL)
 	if current_kind == Kind.REST and relics.has("traveler_ink"):
-		gold += TRAVELER_GOLD
+		gold += int(relic_modifier("rest_gold"))
 	offers.clear()
 	if current_kind == Kind.SHOP or current_kind == Kind.WISH:
 		for _index in (2 if current_kind == Kind.WISH else 3):
@@ -364,7 +353,7 @@ func max_health(at_level: int = 0) -> float:
 	return maximum
 
 func damage(at_level: int) -> float:
-	var blade_bonus := 8.0 if relics.has("blade") else 0.0
+	var blade_bonus := relic_modifier("attack")
 	return event_attack_bonus + BASE_DAMAGE + (at_level - 1) * DAMAGE_PER_LEVEL + blade_bonus
 
 func battle_entry_attack_bonus() -> float:
@@ -417,6 +406,7 @@ func _award_item(id: String) -> String:
 	journey_relics += 1
 	_acquired_relics[id] = true
 	relics[id] = 1
+	if ITEMS[id].get("modifiers", {}).has("guaranteed_type"): upgrade_choices.clear()
 	if item.get("full_heal",false): _heal(max_health())
 	var instant_heal: float = item.get("heal_on_acquire", 0.0)
 	if instant_heal > 0.0:
@@ -427,8 +417,17 @@ func shop_price(id: String) -> int:
 	var base_price: int = ITEMS[id]["price"]
 	return roundi(base_price * SHOP_DISCOUNT) if relics.has("merchant_pass") else base_price
 
-func enemy_health_modifier() -> float:
-	return ENEMY_HEALTH_WITH_CURSE if active and node_pending and is_battle(current_kind) and relics.has("frailty_seal") else 1.0
+func relic_modifier(key: String) -> float:
+	var value := 0.0
+	for id in relics:
+		value += float(ITEMS.get(id,{}).get("modifiers",{}).get(key,0.0))
+	return value
+
+func initial_player_form() -> int:
+	return 0 if light_shadow_value <= 0 else 1
+
+func enemy_health_modifier(boss: bool = false) -> float:
+	return 1.0 if boss else 1.0 + relic_modifier("enemy_health")
 
 func buy(id: String) -> bool:
 	if not node_pending or current_kind != Kind.SHOP or not offers.has(id) or not can_receive_relic(id):
@@ -528,9 +527,7 @@ func win_battle(remaining_health: float, progress: ExperienceProgress, defer_rew
 		base_gold = 5
 	elif current_kind == Kind.BOSS:
 		base_gold = 7
-	var earned := base_gold + (6 if relics.has("coin") else 0)
-	if relics.has("victory_badge"):
-		earned = ceili(earned * 1.20)
+	var earned := base_gold + int(relic_modifier("victory_gold"))
 	battle_rewards = {"gold": earned, "gold_claimed": not defer_rewards, "relic": "", "relic_claimed": true, "recovery_claimed": not defer_rewards}
 	if not defer_rewards: gold += earned
 	var result := "获得 %d 金币" % earned
@@ -585,7 +582,17 @@ func lose_battle(progress: ExperienceProgress) -> void:
 func current_story_event() -> StoryEventDefinition:
 	if event_followup != null: return event_followup
 	if story_catalog == null: story_catalog = load("res://assets/events/catalog.tres")
-	return story_catalog.pick(floor_number, run_seed, stage, lane)
+	if current_event == null:
+		current_event = story_catalog.pick(floor_number, run_seed, stage, lane, seen_events)
+		if current_event != null and not current_event.event_id.is_empty(): seen_events.append(current_event.event_id)
+		if current_event == null:
+			current_event = StoryEventDefinition.new()
+			current_event.title = "平静的旅途"
+			current_event.background_id = 2
+			current_event.story = "这一段旅途平静无事，你整理好行装，继续前行。"
+			report = current_event.story
+			node_pending = false
+	return current_event
 
 func can_choose_event(index: int) -> bool:
 	if not active or not node_pending or current_kind != Kind.ENCOUNTER: return false
@@ -646,11 +653,7 @@ func try_use_revival() -> bool:
 	return true
 
 func _reward_event_completion() -> String:
-	if traveler_rewarded_floor == floor_number or not relics.has("traveler_ink"):
-		return ""
-	traveler_rewarded_floor = floor_number
-	gold += TRAVELER_GOLD
-	return "\n旅人墨契 · 获得 %d 金币" % TRAVELER_GOLD
+	return ""
 
 func exchange_event_relic(index: int, discarded_id: String) -> bool:
 	if not can_choose_event(index) or not relics.has(discarded_id): return false
@@ -675,8 +678,43 @@ func skill(id: String) -> int:
 func next_upgrade_choices() -> Array[String]:
 	if pending_upgrades <= 0: return []
 	if upgrade_choices.is_empty():
-		upgrade_choices = SKILLS.offers(upgrades, hash("skills:%d:%d" % [run_seed, upgrade_history.size()]))
+		var guaranteed: Array[int] = []
+		for id in ["light_blessing", "shadow_blessing"]:
+			if relics.has(id): guaranteed.append(int(ITEMS[id].modifiers.guaranteed_type))
+		upgrade_choices = SKILLS.offers(upgrades, hash("skills:%d:%d" % [run_seed, upgrade_history.size()]), guaranteed)
 	return upgrade_choices.duplicate()
+
+func refresh_upgrade_price() -> int:
+	return upgrade_refresh_count + 1
+
+func refreshed_upgrade_choices() -> Array[String]:
+	var excluded: Array[String] = upgrade_seen.duplicate()
+	for id in upgrade_choices:
+		if not excluded.has(id): excluded.append(id)
+	var guaranteed: Array[int] = []
+	for id in ["light_blessing", "shadow_blessing"]:
+		if relics.has(id): guaranteed.append(int(ITEMS[id].modifiers.guaranteed_type))
+	var result := SKILLS.offers(upgrades, hash("refresh:%d:%d:%d" % [run_seed,upgrade_history.size(),upgrade_refresh_count]),guaranteed,excluded)
+	if result.size() < upgrade_choices.size(): return []
+	for kind in guaranteed:
+		var has_available := false
+		for id in SKILLS.SKILLS:
+			if SKILLS.SKILLS[id].type == kind and skill(id)<SKILLS.SKILLS[id].max: has_available=true
+		if has_available and not result.any(func(id): return SKILLS.SKILLS[id].type == kind): return []
+	return result
+
+func can_refresh_upgrades() -> bool:
+	return pending_upgrades>0 and gold>=refresh_upgrade_price() and not upgrade_choices.is_empty() and not refreshed_upgrade_choices().is_empty()
+
+func refresh_upgrades() -> bool:
+	if not can_refresh_upgrades(): return false
+	var result := refreshed_upgrade_choices()
+	gold -= refresh_upgrade_price()
+	for id in upgrade_choices:
+		if not upgrade_seen.has(id): upgrade_seen.append(id)
+	upgrade_refresh_count += 1
+	upgrade_choices = result
+	return true
 
 func choose_upgrade(id: String) -> bool:
 	if pending_upgrades <= 0 or not id in upgrade_choices: return false
@@ -684,6 +722,8 @@ func choose_upgrade(id: String) -> bool:
 	upgrades[id] = skill(id) + 1
 	pending_upgrades -= 1
 	recalculate_light_shadow()
+	upgrade_refresh_count = 0
+	upgrade_seen.clear()
 	upgrade_history.append(id)
 	upgrade_choices.clear()
 	return true
@@ -732,6 +772,8 @@ func abandon_battle_rewards() -> void:
 		battle_rewards.recovery_claimed = true
 	pending_upgrades = 0
 	upgrade_choices.clear()
+	upgrade_refresh_count = 0
+	upgrade_seen.clear()
 
 var SAVE_PATH := "user://journey.save"
 const SAVE_FIELDS := ["run_seed","difficulty","maps","crossings","lateral_crossings","assigned_levels","floor_number","stage","lane","gold","health","level","experience","total_experience","experience_remainder","relics","event_attack_bonus","sacrificed_max_health","revival_spent","salvage_used_floor","traveler_rewarded_floor","visited","upgrades","pending_upgrades","upgrade_choices","upgrade_history","light_shadow_value","journey_damage","journey_kills","journey_gold","journey_nodes","journey_relics"]
@@ -741,7 +783,7 @@ func delete_save() -> void:
 	if has_save(): DirAccess.remove_absolute(SAVE_PATH)
 func save_checkpoint() -> bool:
 	if node_pending or not active: return false
-	var data := {"version":1,"rng_state":rng.state,"acquired_relics":_acquired_relics}
+	var data := {"version":1,"rng_state":rng.state,"acquired_relics":_acquired_relics,"seen_events":seen_events,"upgrade_refresh_count":upgrade_refresh_count,"upgrade_seen":upgrade_seen}
 	for field in SAVE_FIELDS: data[field] = get(field)
 	var file := FileAccess.open(SAVE_PATH+".tmp",FileAccess.WRITE)
 	if file == null: return false
@@ -757,7 +799,14 @@ func load_checkpoint() -> bool:
 	for field in SAVE_FIELDS:
 		if not data.has(field): return false
 	for field in SAVE_FIELDS: set(field,data[field])
+	for id in upgrades.keys():
+		if SKILLS.SKILLS.has(id): upgrades[id] = mini(int(upgrades[id]), int(SKILLS.SKILLS[id].max))
+	if upgrade_choices.any(func(id): return not SKILLS.SKILLS.has(id) or skill(id)>=SKILLS.SKILLS[id].max): upgrade_choices.clear()
 	_restore_relic_history(data.get("acquired_relics", {}))
+	seen_events.assign(data.get("seen_events", []))
+	upgrade_refresh_count = int(data.get("upgrade_refresh_count",0))
+	upgrade_seen.assign(data.get("upgrade_seen", []))
+	current_event = null
 	rng.seed = run_seed
 	rng.state = data.rng_state
 	node_pending = false

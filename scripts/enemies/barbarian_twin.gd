@@ -22,6 +22,7 @@ var _roam_direction := Vector2.ZERO
 var _roam_remaining := 0.0
 
 func _ready() -> void:
+	is_boss = true
 	super._ready()
 	cooldown = 0.8 if ranged_twin else 0.35
 	# The aligned atlases have padded rectangles around long weapons.

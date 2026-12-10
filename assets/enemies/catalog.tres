@@ -8,8 +8,10 @@
 [ext_resource type="Resource" uid="uid://cuxhsb2uv4fej" path="res://assets/enemies/goblin_stone_thrower.tres" id="goblin_stone_thrower"]
 [ext_resource type="Resource" uid="uid://74cenlvbxypj" path="res://assets/enemies/gold_thief.tres" id="gold_thief"]
 [ext_resource type="Resource" uid="uid://03jjg7vxn36e" path="res://assets/enemies/golem.tres" id="golem"]
+[ext_resource type="Resource" path="res://assets/enemies/invader.tres" id="invader"]
 [ext_resource type="Resource" uid="uid://dnn0i823eesoo" path="res://assets/enemies/necromancer.tres" id="necromancer"]
 [ext_resource type="Script" uid="uid://bfibqbfsyvno5" path="res://scripts/enemies/enemy_catalog.gd" id="script"]
+[ext_resource type="Resource" uid="uid://753fe03w5qo0" path="res://assets/enemies/shadow_hunter.tres" id="shadow_hunter"]
 [ext_resource type="Resource" uid="uid://bnj4pyeafvbca" path="res://assets/enemies/shaman.tres" id="shaman"]
 [ext_resource type="Resource" uid="uid://dldgh4x0sxwor" path="res://assets/enemies/skeleton.tres" id="skeleton"]
 [ext_resource type="Resource" uid="uid://chycsipmeic27" path="res://assets/enemies/slime_large.tres" id="slime_large"]
@@ -41,4 +43,6 @@ succubus = ExtResource("succubus")
 gold_thief = ExtResource("gold_thief")
 barbarian_berserker = ExtResource("berserker")
 barbarian_shaman = ExtResource("barbarian_shaman")
+invader = ExtResource("invader")
+shadow_hunter = ExtResource("shadow_hunter")
 demon_king = ExtResource("demon_king")

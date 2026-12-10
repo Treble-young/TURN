@@ -1,0 +1,343 @@
+[gd_resource type="Resource" script_class="RelicCatalog" format=3 uid="uid://blk1dgd3fx135"]
+
+[ext_resource type="Script" uid="uid://imeu0whtfelw" path="res://scripts/relics/relic_catalog.gd" id="1"]
+[ext_resource type="Script" uid="uid://dpxkiiolr82js" path="res://scripts/relics/relic_definition.gd" id="2"]
+
+[sub_resource type="Resource" id="sun_covenant"]
+resource_name = "偏光圣契"
+script = ExtResource("2")
+id = "sun_covenant"
+name = "偏光圣契"
+effect = "光形态伤害提高 50%，影形态伤害降低 25%。"
+icon = 3
+price = 0
+event_only = true
+
+[sub_resource type="Resource" id="blood_rose"]
+resource_name = "染血玫瑰"
+script = ExtResource("2")
+id = "blood_rose"
+name = "染血玫瑰"
+effect = "获得时立即恢复所有生命值。"
+icon_path = "res://assets/ui/relics/blood_rose.png"
+price = 17
+full_heal = true
+
+[sub_resource type="Resource" id="blade"]
+resource_name = "淬火长刃"
+script = ExtResource("2")
+id = "blade"
+name = "淬火长刃"
+effect = "攻击+5。"
+icon_path = "res://assets/ui/relics/blade.png"
+price = 18
+modifiers = {
+"attack": 5.0
+}
+
+[sub_resource type="Resource" id="heart"]
+resource_name = "琥珀护符"
+script = ExtResource("2")
+id = "heart"
+name = "琥珀护符"
+effect = "生命上限 +12，并回复 12 生命"
+icon = 5
+price = 14
+max_health = 12
+heal_on_acquire = 12
+
+[sub_resource type="Resource" id="coin"]
+resource_name = "旧王钱币"
+script = ExtResource("2")
+id = "coin"
+name = "旧王钱币"
+effect = "每场战斗胜利后额外获得2金币。"
+icon = 6
+price = 13
+modifiers = {
+"victory_gold": 2
+}
+
+[sub_resource type="Resource" id="victory_badge"]
+resource_name = "凯旋徽章"
+script = ExtResource("2")
+id = "victory_badge"
+name = "凯旋徽章"
+effect = "战斗胜利后额外获得3经验。"
+icon = 7
+price = 17
+modifiers = {
+"victory_experience": 3
+}
+
+[sub_resource type="Resource" id="merchant_pass"]
+resource_name = "行商契约"
+script = ExtResource("2")
+id = "merchant_pass"
+name = "行商契约"
+effect = "持有时，商店内所有商品按原价七折出售。"
+icon = 12
+price = 21
+rarity = 1
+weight = 2
+
+[sub_resource type="Resource" id="camp_kit"]
+resource_name = "营火药囊"
+script = ExtResource("2")
+id = "camp_kit"
+name = "营火药囊"
+effect = "进入休憩之所时立刻额外恢复 12 点生命。"
+icon = 13
+price = 14
+
+[sub_resource type="Resource" id="frailty_seal"]
+resource_name = "衰弱印记"
+script = ExtResource("2")
+id = "frailty_seal"
+name = "衰弱印记"
+effect = "所有非首领敌人的最大生命值降低10%。"
+icon = 14
+price = 16
+modifiers = {
+"enemy_health": -0.1
+}
+
+[sub_resource type="Resource" id="soul_lantern"]
+resource_name = "引魂灯"
+script = ExtResource("2")
+id = "soul_lantern"
+name = "引魂灯"
+effect = "经验吸收效率 +25%。"
+icon = 15
+price = 19
+weight = 8
+
+[sub_resource type="Resource" id="stone_bracer"]
+resource_name = "断石臂环"
+script = ExtResource("2")
+id = "stone_bracer"
+name = "断石臂环"
+effect = "受到远程攻击时，伤害降低 15%。"
+icon = 16
+price = 22
+
+[sub_resource type="Resource" id="homeward_ember"]
+resource_name = "归途火种"
+script = ExtResource("2")
+id = "homeward_ember"
+name = "归途火种"
+effect = "赢得强敌试炼后，恢复 8 点生命。"
+icon = 17
+price = 21
+
+[sub_resource type="Resource" id="salvage_die"]
+resource_name = "拾遗骰"
+script = ExtResource("2")
+id = "salvage_die"
+name = "拾遗骰"
+effect = "每层第一次普通战斗未掉落遗物时，按原概率重投一次。"
+icon = 18
+
+[sub_resource type="Resource" id="traveler_ink"]
+resource_name = "旅人墨契"
+script = ExtResource("2")
+id = "traveler_ink"
+name = "旅人墨契"
+effect = "每次进入休憩之所时获得5金币。"
+icon = 19
+price = 22
+modifiers = {
+"rest_gold": 5
+}
+
+[sub_resource type="Resource" id="phoenix_feather"]
+resource_name = "不死鸟之羽"
+script = ExtResource("2")
+id = "phoenix_feather"
+name = "不死鸟之羽"
+effect = "本次远征首次触发致命伤时，以最大生命值的 50% 复活。仅可触发一次。"
+icon = 20
+price = 42
+rarity = 1
+weight = 1
+
+[sub_resource type="Resource" id="pilgrim_chalice"]
+resource_name = "旅露圣杯"
+script = ExtResource("2")
+id = "pilgrim_chalice"
+name = "旅露圣杯"
+effect = "每次进入非战斗节点时，恢复 2 点生命。"
+icon = 21
+price = 18
+rarity = 1
+weight = 3
+
+[sub_resource type="Resource" id="gold_ring"]
+resource_name = "聚金指环"
+script = ExtResource("2")
+id = "gold_ring"
+name = "聚金指环"
+effect = "开战时，每持有 1 金币使本场攻击 +0.1。"
+icon_path = "res://assets/ui/relics/gold_ring.png"
+price = 20
+rarity = 1
+weight = 4
+
+[sub_resource type="Resource" id="red_jade"]
+resource_name = "赤玉吊坠"
+script = ExtResource("2")
+id = "red_jade"
+name = "赤玉吊坠"
+effect = "获得时生命上限 +20，并恢复 10 点生命。"
+icon_path = "res://assets/ui/relics/red_jade.png"
+price = 16
+weight = 8
+max_health = 20
+heal_on_acquire = 10
+
+[sub_resource type="Resource" id="shadow_cloak"]
+resource_name = "暗影斗篷"
+script = ExtResource("2")
+id = "shadow_cloak"
+name = "暗影斗篷"
+effect = "影形态下移速+15%，伤害+10%。"
+icon_path = "res://assets/ui/relics/shadow_cloak.png"
+price = 15
+modifiers = {
+"shadow_damage": 0.1,
+"shadow_speed": 0.15
+}
+
+[sub_resource type="Resource" id="holy_wings"]
+resource_name = "圣辉光翼"
+script = ExtResource("2")
+id = "holy_wings"
+name = "圣辉光翼"
+effect = "光形态下移速+15%，伤害+10%。"
+icon_path = "res://assets/ui/relics/holy_wings.png"
+price = 15
+modifiers = {
+"light_damage": 0.1,
+"light_speed": 0.15
+}
+
+[sub_resource type="Resource" id="wind_boots"]
+resource_name = "逐风之靴"
+script = ExtResource("2")
+id = "wind_boots"
+name = "逐风之靴"
+effect = "移动速度+15%。"
+icon_path = "res://assets/ui/relics/wind_boots.png"
+price = 17
+modifiers = {
+"move_speed": 0.15
+}
+
+[sub_resource type="Resource" id="eternal_frost"]
+resource_name = "永恒冰霜"
+script = ExtResource("2")
+id = "eternal_frost"
+name = "永恒冰霜"
+effect = "所有非首领敌人的移动速度降低10%。"
+icon_path = "res://assets/ui/relics/eternal_frost.png"
+price = 17
+weight = 9
+modifiers = {
+"enemy_speed": -0.1
+}
+
+[sub_resource type="Resource" id="arcane_scroll"]
+resource_name = "秘法卷轴"
+script = ExtResource("2")
+id = "arcane_scroll"
+name = "秘法卷轴"
+effect = "每场战斗中，前3次受到的伤害降低为1。"
+icon_path = "res://assets/ui/relics/arcane_scroll.png"
+price = 19
+weight = 7
+modifiers = {
+"protected_hits": 3
+}
+
+[sub_resource type="Resource" id="giant_armor"]
+resource_name = "巨人铠甲"
+script = ExtResource("2")
+id = "giant_armor"
+name = "巨人铠甲"
+effect = "受到的伤害降低10%。"
+icon_path = "res://assets/ui/relics/giant_armor.png"
+price = 14
+modifiers = {
+"incoming_damage": -0.1
+}
+
+[sub_resource type="Resource" id="undying_flame"]
+resource_name = "不灭烈焰"
+script = ExtResource("2")
+id = "undying_flame"
+name = "不灭烈焰"
+effect = "战斗中当前每损失1点生命值，攻击提高0.1。"
+icon_path = "res://assets/ui/relics/undying_flame.png"
+price = 20
+weight = 7
+modifiers = {
+"missing_health_attack": 0.1
+}
+
+[sub_resource type="Resource" id="dragon_fang"]
+resource_name = "巨龙之牙"
+script = ExtResource("2")
+id = "dragon_fang"
+name = "巨龙之牙"
+effect = "移动速度降低20%，伤害提高30%。"
+icon_path = "res://assets/ui/relics/dragon_fang.png"
+price = 17
+weight = 9
+modifiers = {
+"damage": 0.3,
+"move_speed": -0.2
+}
+
+[sub_resource type="Resource" id="light_blessing"]
+resource_name = "光之祝福"
+script = ExtResource("2")
+id = "light_blessing"
+name = "光之祝福"
+effect = "光形态下受到的伤害降低10%，强化必有专精光选项（未满级时）。"
+icon_path = "res://assets/ui/relics/light_blessing.png"
+price = 0
+event_only = true
+modifiers = {
+"guaranteed_type": 0,
+"light_incoming_damage": -0.1
+}
+
+[sub_resource type="Resource" id="shadow_blessing"]
+resource_name = "影之祝福"
+script = ExtResource("2")
+id = "shadow_blessing"
+name = "影之祝福"
+effect = "影形态下受到的伤害降低10%，强化必有专精影选项（未满级时）。"
+icon_path = "res://assets/ui/relics/shadow_blessing.png"
+price = 0
+event_only = true
+modifiers = {
+"guaranteed_type": 1,
+"shadow_incoming_damage": -0.1
+}
+
+[sub_resource type="Resource" id="fine_soft_armor"]
+resource_name = "精良软甲"
+script = ExtResource("2")
+id = "fine_soft_armor"
+name = "精良软甲"
+effect = "单次受到的伤害不超过9。"
+price = 15
+event_only = true
+modifiers = {
+"damage_cap": 9.0
+}
+
+[resource]
+script = ExtResource("1")
+relics = Array[ExtResource("2")]([SubResource("sun_covenant"), SubResource("blood_rose"), SubResource("blade"), SubResource("heart"), SubResource("coin"), SubResource("victory_badge"), SubResource("merchant_pass"), SubResource("camp_kit"), SubResource("frailty_seal"), SubResource("soul_lantern"), SubResource("stone_bracer"), SubResource("homeward_ember"), SubResource("salvage_die"), SubResource("traveler_ink"), SubResource("phoenix_feather"), SubResource("pilgrim_chalice"), SubResource("gold_ring"), SubResource("red_jade"), SubResource("shadow_cloak"), SubResource("holy_wings"), SubResource("wind_boots"), SubResource("eternal_frost"), SubResource("arcane_scroll"), SubResource("giant_armor"), SubResource("undying_flame"), SubResource("dragon_fang"), SubResource("light_blessing"), SubResource("shadow_blessing"), SubResource("fine_soft_armor")])

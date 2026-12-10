@@ -4,15 +4,15 @@
 
 [sub_resource type="Resource" id="Inn"]
 script = ExtResource("2")
-text = "找一间旅馆休息\n花费12金币 · 恢复18点生命值"
-gold_cost = 12
+text = "找一间旅馆休息\n花费6金币 · 恢复18点生命值"
+gold_cost = 6
 heal = 18.0
 result_text = "一夜安眠后，你恢复了精神，重新踏上旅程。"
 
 [sub_resource type="Resource" id="Market"]
 script = ExtResource("2")
-text = "去市场上转转\n花费10金币 · 获得一件随机遗物"
-gold_cost = 10
+text = "去市场上转转\n花费8金币 · 获得一件随机遗物"
+gold_cost = 8
 random_relic = true
 result_text = "你在琳琅满目的摊位间发现了一件值得带走的珍物。"
 

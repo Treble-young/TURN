@@ -98,13 +98,7 @@ func _return_from_guide() -> void:
 func _enter_expedition(seed_value: int, difficulty: int) -> void:
 	start_button.disabled = true
 	Expedition.start_run(seed_value, difficulty)
-	var result := get_tree().change_scene_to_file(GAME_SCENE)
-	if result != OK:
-		$Center.show()
-		difficulty_dialog.open()
-		start_button.disabled = false
-		difficulty_dialog.confirm_button.disabled = false
-		push_error("Unable to open game scene: %s" % error_string(result))
+	TideTransition.change_scene(GAME_SCENE)
 
 func _on_quit_game_pressed() -> void:
 	get_tree().quit()

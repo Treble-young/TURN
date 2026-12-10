@@ -20,14 +20,14 @@ func run():
  e.health=95
  assert(e.choose_event(1) and e.health==100 and not e.node_pending)
  prepare(e,"peaceful_town")
- e.gold=11
- assert(not e.choose_event(0) and e.gold==11)
+ e.gold=5
+ assert(not e.choose_event(0) and e.gold==5)
  e.gold=20
  e.health=40
- assert(e.choose_event(0) and e.gold==8 and e.health==58)
+ assert(e.choose_event(0) and e.gold==14 and e.health==58)
  prepare(e,"peaceful_town")
  e.gold=10
- assert(e.choose_event(1) and e.gold in [0,8] and e.relics.size()==1)
+ assert(e.choose_event(1) and e.gold==2 and e.relics.size()==1)
  prepare(e,"peaceful_town")
  var guild_before: int = e.gold
  assert(e.choose_event(2) and e.gold==guild_before+8)

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "小蜘蛛"
-max_health = 112.0
+max_health = 55.0
 experience_reward = 0
 damage = 3.0
 move_speed = 120.0
